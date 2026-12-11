@@ -1588,6 +1588,29 @@ type="date">
 
 </div>
 
+<div class="notice">
+<b>Custom payment-date interest estimate</b><br><br>
+Enter the outstanding principal, the date interest should start (usually the disbursement date or most recent EMI date), and the date you plan to pay. This estimates simple daily interest up to your chosen date.
+</div>
+
+<div class="two">
+<div class="fg">
+<label for="interestStartDate">Interest starts from</label>
+<input id="interestStartDate" type="date">
+</div>
+<div class="fg">
+<label for="plannedPayDate">Date you plan to pay</label>
+<input id="plannedPayDate" type="date">
+</div>
+</div>
+
+<div class="fg">
+<label for="outstandingPrincipal">Outstanding principal (₹)</label>
+<input id="outstandingPrincipal" type="number" min="0.01" step="0.01" placeholder="Enter current outstanding principal">
+</div>
+<button class="orange wide" onclick="calculateDateInterest()">CALCULATE INTEREST UP TO MY DATE</button>
+<div id="dateInterestResult" class="success hidden" aria-live="polite" style="margin-top:16px"></div>
+
 
 <button
 class="green wide"
@@ -4956,6 +4979,40 @@ document.getElementById("repResult")
 .classList
 .remove("hidden");
 
+}
+
+/* =====================================================
+CUSTOM PAYMENT-DATE INTEREST ESTIMATE
+===================================================== */
+function calculateDateInterest(){
+  const principal = Number(document.getElementById('outstandingPrincipal').value);
+  const startValue = document.getElementById('interestStartDate').value;
+  const payValue = document.getElementById('plannedPayDate').value;
+  const annualRate = lowest().rate;
+  const result = document.getElementById('dateInterestResult');
+  if (!Number.isFinite(principal) || principal <= 0 || !startValue || !payValue){
+    alert('Enter a valid outstanding principal and both dates.');
+    return;
+  }
+  const start = new Date(startValue + 'T00:00:00');
+  const pay = new Date(payValue + 'T00:00:00');
+  if (Number.isNaN(start.getTime()) || Number.isNaN(pay.getTime()) || pay < start){
+    alert('The payment date must be on or after the interest start date.');
+    return;
+  }
+  const days = Math.round((pay - start) / 86400000);
+  const interest = principal * (annualRate / 100) * (days / 365);
+  const total = principal + interest;
+  result.innerHTML = `
+    <b>Estimated amount on ${displayDate(pay)}</b><br><br>
+    Outstanding principal: ${money(principal)}<br>
+    Annual interest rate used: ${annualRate.toFixed(2)}%<br>
+    Interest period: ${days} day(s)<br>
+    Estimated interest: <b>${money(interest)}</b><br>
+    Estimated total to pay: <b>${money(total)}</b><br><br>
+    <span class='small'>Estimate uses simple daily interest (principal × annual rate × days ÷ 365). It excludes fees, penalties, taxes, payment allocation, and lender-specific foreclosure rules. Enter the bank's current outstanding balance and confirm the final payoff quote with the lender.</span>
+  `;
+  result.classList.remove('hidden');
 }
 
 
