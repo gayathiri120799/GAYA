@@ -51,9 +51,9 @@ Deno.serve(async (req) => {
 
   if (applicant_name.length < 2 || applicant_name.length > 120) return reply({ error: "Enter a valid applicant name" }, 400);
   if (!/^\d{10}$/.test(mobile)) return reply({ error: "Enter a valid 10-digit Indian mobile number" }, 400);
-  const authenticatedMobile = String(user.phone ?? "").replace(/\\D/g, "").slice(-10);
+  const authenticatedMobile = String(user.phone ?? "").replace(/\D/g, "").slice(-10);
   if (!authenticatedMobile || authenticatedMobile !== mobile) return reply({ error: "Application mobile number must match the verified Supabase phone number" }, 403);
-  if (!date_of_birth || !/^\\d{4}-\\d{2}-\\d{2}$/.test(date_of_birth)) return reply({ error: "A valid date of birth is required" }, 400);
+  if (!date_of_birth || !/^\d{4}-\d{2}-\d{2}$/.test(date_of_birth)) return reply({ error: "A valid date of birth is required" }, 400);
   const birth = new Date(`${date_of_birth}T00:00:00Z`);
   if (Number.isNaN(birth.getTime()) || birth.toISOString().slice(0,10) !== date_of_birth) return reply({ error: "Invalid date of birth" }, 400);
   const now = new Date();
