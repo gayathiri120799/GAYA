@@ -144,3 +144,79 @@ class ApplicationBankRoute(Base):
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_status_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
     status_note: Mapped[str] = mapped_column(String(500), default="Not submitted: bank integration is not active.", nullable=False)
+
+
+class IdentityProvider(Base):
+    """Registry of legally authorised identity-verification providers. Secrets live outside the DB."""
+    __tablename__ = "identity_providers"
+    __table_args__ = (
+        CheckConstraint(
+            "provider_type IN ('bank_managed_ekyc', 'uidai_authorised_partner', 'offline_aadhaar')",
+            name="ck_identity_provider_type",
+        ),
+        CheckConstraint(
+            "authorization_status IN ('not_configured', 'due_diligence', 'sandbox', 'production', 'suspended')",
+            name="ck_identity_provider_authorization",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    provider_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    provider_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    authorization_status: Mapped[str] = mapped_column(String(30), default="not_configured", nullable=False)
+    partner_entity_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    official_documentation_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    public_status_note: Mapped[str] = mapped_column(String(500), default="No authorised provider is configured.", nullable=False)
+    last_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+
+
+class ApplicantConsent(Base):
+    """Purpose-specific consent evidence; do not store Aadhaar, OTP or biometric payloads."""
+    __tablename__ = "applicant_consents"
+    __table_args__ = (
+        CheckConstraint(
+            "purpose IN ('application_processing', 'identity_verification', 'share_with_bank')",
+            name="ck_applicant_consent_purpose",
+        ),
+        Index("ix_consent_application_purpose", "application_id", "purpose"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    application_id: Mapped[int] = mapped_column(ForeignKey("loan_applications.id", ondelete="CASCADE"), nullable=False)
+    bank_id: Mapped[int | None] = mapped_column(ForeignKey("banks.id", ondelete="RESTRICT"), nullable=True)
+    purpose: Mapped[str] = mapped_column(String(40), nullable=False)
+    consent_text_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    granted: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    captured_via: Mapped[str] = mapped_column(String(30), default="web", nullable=False)
+    granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class IdentityVerificationSession(Base):
+    """Metadata only. Aadhaar number, OTP, PID block and biometrics must never enter this table."""
+    __tablename__ = "identity_verification_sessions"
+    __table_args__ = (
+        CheckConstraint(
+            "verification_method IN ('bank_managed_ekyc', 'uidai_authorised_partner', 'offline_aadhaar')",
+            name="ck_identity_session_method",
+        ),
+        CheckConstraint(
+            "status IN ('initiated', 'pending_user', 'verified', 'failed', 'expired', 'cancelled')",
+            name="ck_identity_session_status",
+        ),
+        Index("ix_identity_session_application_status", "application_id", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    application_id: Mapped[int] = mapped_column(ForeignKey("loan_applications.id", ondelete="CASCADE"), nullable=False)
+    provider_id: Mapped[int] = mapped_column(ForeignKey("identity_providers.id", ondelete="RESTRICT"), nullable=False)
+    verification_method: Mapped[str] = mapped_column(String(40), nullable=False)
+    status: Mapped[str] = mapped_column(String(30), default="initiated", nullable=False)
+    provider_transaction_ref: Mapped[str | None] = mapped_column(String(160), nullable=True, unique=True)
+    result_code: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    result_summary: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    initiated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
