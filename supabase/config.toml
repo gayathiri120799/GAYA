@@ -1,0 +1,4 @@
+project_id = "bank-bridge-india"
+
+[functions.submit-loan-application]
+verify_jwt = true
