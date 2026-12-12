@@ -84,7 +84,7 @@ create table if not exists public.loan_applications (
   address text,
   consent_given boolean not null default false check (consent_given = true),
   verification_status text not null default 'mobile_pending'
-    check (verification_status in ('mobile_pending','mobile_verified_aadhaar_demo','aadhaar_pending_partner','verified_by_partner')),
+    check (verification_status in ('mobile_pending','mobile_verified','mobile_verified_aadhaar_demo','aadhaar_pending_partner','verified_by_partner')),
   status text not null default 'submitted'
     check (status in ('submitted','under_review','redirected','approved','rejected','withdrawn')),
   created_at timestamptz not null default now(),
