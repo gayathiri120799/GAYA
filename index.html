@@ -3657,8 +3657,17 @@ function getOfficialLoanDestination(){
 
   const officialHost = new URL(officialHome).hostname.toLowerCase();
   const destinationHost = parsed.hostname.toLowerCase();
-  if (destinationHost !== officialHost && !destinationHost.endsWith("." + officialHost)) {
-    throw new Error("The destination does not match the selected bank's official domain.");
+  const approvedHosts = {
+    "State Bank of India": ["sbi.co.in", "sbi.bank.in"],
+    "HDFC Bank": ["hdfcbank.com", "hdfc.bank.in"],
+    "Axis Bank": ["axisbank.com", "axis.bank.in"]
+  };
+  const allowedHosts = approvedHosts[bankName] || [officialHost];
+  const hostIsApproved = allowedHosts.some(host =>
+    destinationHost === host || destinationHost.endsWith("." + host)
+  );
+  if (!hostIsApproved) {
+    throw new Error("The destination does not match the selected bank's approved official domain.");
   }
 
   return {
