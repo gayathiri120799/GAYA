@@ -69,6 +69,10 @@ create table if not exists public.loan_applications (
   user_id uuid not null references auth.users(id) on delete restrict,
   bank_id uuid references public.banks(id) on delete set null,
   loan_product_id uuid references public.loan_products(id) on delete set null,
+  selected_bank_name text,
+  loan_type text,
+  applicant_state text,
+  applicant_district text,
   applicant_name text not null,
   mobile text not null,
   email text,
@@ -111,6 +115,12 @@ create table if not exists public.repayment_schedules (
   remaining_balance numeric(15,2) not null,
   unique(application_id,payment_number)
 );
+
+-- Additive compatibility for projects where the initial prototype schema was already applied.
+alter table public.loan_applications add column if not exists selected_bank_name text;
+alter table public.loan_applications add column if not exists loan_type text;
+alter table public.loan_applications add column if not exists applicant_state text;
+alter table public.loan_applications add column if not exists applicant_district text;
 
 -- Store only verification outcome/reference. Never store Aadhaar number, Aadhaar XML,
 -- OTP, card details, bank passwords or authentication secrets.
