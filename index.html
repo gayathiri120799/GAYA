@@ -4291,7 +4291,7 @@ async function sendDemoOTP(){
 const mobile=document.getElementById("verifyMobile").value.trim();
 const status=document.getElementById("otpStatus");
 
-if(!/^\\d{10}$/.test(mobile)){
+if(!/^\d{10}$/.test(mobile)){
   alert("Enter a valid 10-digit Indian mobile number.");
   return;
 }
@@ -4326,7 +4326,7 @@ if(!demoOtpSent){
 }
 
 const token=document.getElementById("otp").value.trim();
-if(!/^\\d{6}$/.test(token)){
+if(!/^\d{6}$/.test(token)){
   alert("Enter the 6-digit OTP received by SMS.");
   return;
 }
@@ -4482,7 +4482,7 @@ const tenureLabel=document.getElementById("appTenure").value;
 const tenureMonths=parseInt(tenureLabel,10)*12;
 const purpose=document.getElementById("purpose").value;
 
-if(!name||!/^\\d{10}$/.test(mobile)||!email||!dob||!amount||!address||!agreement){
+if(!name||!/^\d{10}$/.test(mobile)||!email||!dob||!amount||!address||!agreement){
   alert("Please complete all required fields.");
   return;
 }
@@ -4538,7 +4538,7 @@ try{
   const redirectUrl=data?.redirect_url;
   document.getElementById("thanksText").textContent=
     "Thank you, "+name+". Your application has been securely saved in Bank Bridge India. Application reference: "+reference+". The selected bank is "+(data?.selected_bank_name||preferred.bank[0])+". This is not a loan approval. Complete the bank's official application and verification process.";
-  if(redirectUrl && /^https:\\/\\//i.test(redirectUrl)){
+  if(redirectUrl && /^https:\/\//i.test(redirectUrl)){
     const continueLink=document.createElement("a");
     continueLink.href=redirectUrl;
     continueLink.target="_blank";
