@@ -3,7 +3,7 @@ import secrets
 from datetime import datetime, timezone
 from fastapi import Depends, FastAPI, HTTPException, Query, status
 from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session, joinedload
 from .database import get_db
@@ -84,6 +84,7 @@ def compare_rates(
             models.BankLoanOffer.is_active.is_(True),
             models.Bank.is_active.is_(True),
             models.LoanProduct.is_active.is_(True),
+            or_(models.BankLoanOffer.valid_until.is_(None), models.BankLoanOffer.valid_until >= datetime.now(timezone.utc)),
         )
         .options(joinedload(models.BankLoanOffer.bank), joinedload(models.BankLoanOffer.loan_product))
     )
@@ -92,8 +93,6 @@ def compare_rates(
     rows = db.scalars(query.order_by(models.BankLoanOffer.annual_rate.asc())).all()
     result = []
     for row in rows:
-        if row.valid_until and row.valid_until < now:
-            continue
         result.append({
             "id": row.id,
             "bank_name": row.bank.name,
