@@ -3306,7 +3306,6 @@ let selectedLoan="";
 
 let eligibilityScore=0;
 
-let aadhaarProviderAvailable=false;
 
 
 /* =====================================================
@@ -3706,36 +3705,6 @@ function getOfficialLoanDestination(){
     isLoansLanding: Boolean(config.loans && !(config.categories && config.categories[selectedLoan]))
   };
 }
-
-function confirmAndOpenOfficialLoan(){
-  let destination;
-  try {
-    destination = getOfficialLoanDestination();
-  } catch (error) {
-    alert(error.message || "The official bank link is unavailable.");
-    return;
-  }
-
-  const destinationType = destination.isCategorySpecific
-    ? destination.loanType + " loan application page"
-    : destination.isLoansLanding
-      ? "official loans page"
-      : "official bank website";
-
-  const message =
-    "You are leaving Bank Bridge India.\n\n" +
-    "Bank: " + destination.bankName + "\n" +
-    "Loan type: " + destination.loanType + "\n" +
-    "Destination: " + destinationType + "\n\n" +
-    "Your application will be completed directly on the bank's website. " +
-    "Bank Bridge India will not submit or track the application.\n\n" +
-    "Continue to the official bank website?";
-
-  if (!window.confirm(message)) return;
-
-  window.location.assign(destination.url);
-}
-
 
 /* =====================================================
 NET BANKING
