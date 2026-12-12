@@ -1086,175 +1086,64 @@ CALCULATE REPAYMENT
 AADHAAR DEMO VERIFICATION
 ===================================================== -->
 
+<!-- =====================================================
+PHONE OTP VERIFICATION
+===================================================== -->
+
 <section id="aadhaar" class="page">
 
 <div class="wrap">
 
-<button
-class="gray"
-onclick="go('result')">
+<button class="gray" onclick="go('result')">← Back</button>
 
-← Back
+<h1 class="center">🔐 Applicant Verification</h1>
 
-</button>
+<p class="sub">Verify your mobile number using Supabase SMS OTP before submitting an application.</p>
 
-<h1 class="center">
-🔐 Applicant Verification
-</h1>
-
-<p class="sub">
-Complete the verification step before opening the loan application.
-</p>
-
-
-<div class="warning">
-
-<b>⚠ DEMO MODEL</b>
-
-<br><br>
-
-This Aadhaar/OTP screen is only a prototype
-for demonstrating the loan application workflow.
-It does <b>not</b> connect to UIDAI and does not
-perform real Aadhaar authentication.
-
-Do not enter a real Aadhaar number or real OTP
-while demonstrating this prototype.
-
+<div class="notice">
+<b>Mobile verification</b><br><br>
+This step sends a real SMS OTP through the SMS provider configured in your Supabase project.
+Bank Bridge India does not request Aadhaar numbers, Aadhaar OTPs, bank passwords or card PINs.
+Aadhaar authentication is not enabled in this prototype.
 </div>
 
 <br>
-
 
 <div class="box otp-box">
 
-<h2>
-Step 1 — Aadhaar Details
-</h2>
-
+<h2>Step 1 — Mobile Number</h2>
 
 <div class="fg">
-
-<label>
-Aadhaar Number
-</label>
-
-<input
-id="aadhaarNumber"
-type="text"
-maxlength="12"
-inputmode="numeric"
-placeholder="Enter 12-digit demo Aadhaar number">
-
+<label for="verifyMobile">Indian mobile number</label>
+<input id="verifyMobile" type="tel" maxlength="10" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number">
 </div>
 
+<button class="orange wide" onclick="sendDemoOTP()">SEND SMS OTP</button>
 
+<div id="otpStatus" class="verify-status" role="status" aria-live="polite"></div>
+
+<br>
+
+<div id="otpArea" class="hidden">
+<h2>Step 2 — Enter OTP</h2>
 <div class="fg">
-
-<label>
-Mobile Number
-</label>
-
-<input
-id="verifyMobile"
-type="text"
-maxlength="10"
-inputmode="numeric"
-placeholder="Enter 10-digit mobile number">
-
+<label for="otp">6-digit OTP</label>
+<input id="otp" class="otp-input" type="text" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••">
+</div>
+<button class="green wide" onclick="verifyDemoOTP()">VERIFY OTP</button>
 </div>
 
-
-<button
-class="orange wide"
-onclick="sendDemoOTP()">
-
-SEND OTP
-
-</button>
-
-
-<div
-id="otpStatus"
-class="verify-status">
-</div>
-
+<div id="verifiedArea" class="hidden">
 <br>
-
-
-<div
-id="otpArea"
-class="hidden">
-
-<h2>
-Step 2 — Enter OTP
-</h2>
-
-<p class="small">
-For this prototype, the demonstration OTP is:
-<b>123456</b>
-</p>
-
-<input
-id="otp"
-class="otp-input"
-type="text"
-maxlength="6"
-inputmode="numeric"
-placeholder="••••••">
-
-<br><br>
-
-<button
-class="green wide"
-onclick="verifyDemoOTP()">
-
-VERIFY OTP
-
-</button>
-
-</div>
-
-
-<div
-id="verifiedArea"
-class="hidden">
-
+<div class="success"><b>✅ Mobile number verified</b><br><br>Your Supabase authentication session is active.</div>
 <br>
-
-<div class="success">
-
-<b>✅ Verification Successful</b>
-
-<br><br>
-
-Your demonstration applicant verification
-is complete.
-
-</div>
-
-<br>
-
-<button
-class="orange wide"
-onclick="continueToApplication()">
-
-CONTINUE TO LOAN APPLICATION
-
-</button>
-
+<button class="orange wide" onclick="continueToApplication()">CONTINUE TO LOAN APPLICATION</button>
 </div>
 
 </div>
-
 </div>
-
 </section>
 
-
-<!-- =====================================================
-LOAN APPLICATION
-===================================================== -->
 
 <section id="application" class="page">
 
@@ -1847,8 +1736,14 @@ RETURN TO HOME
 </section>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
+// Supabase browser connection: publishable key only; never expose a service-role key.
+const SUPABASE_URL = "https://xfhkgedunupxzhatjxcq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PCrWq4CUXPdX2-RnOzNVFw_F4OJ5CbX";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+let verifiedPhoneE164 = "";
 
 /* =====================================================
 REGIONS
@@ -3399,6 +3294,7 @@ let eligibilityScore=0;
 
 let demoOtpSent=false;
 let demoVerified=false;
+let verifiedApplicantPhone="";
 
 
 /* =====================================================
@@ -4371,153 +4267,95 @@ go("result");
 AADHAAR DEMO VERIFICATION
 ===================================================== */
 
-function openAadhaarVerification(){
+async function openAadhaarVerification(){
 
 demoOtpSent=false;
 demoVerified=false;
+verifiedPhoneE164="";
+verifiedApplicantPhone="";
 
-document.getElementById("aadhaarNumber").value="";
 document.getElementById("verifyMobile").value="";
 document.getElementById("otp").value="";
-
-document.getElementById("otpArea")
-.classList
-.add("hidden");
-
-document.getElementById("verifiedArea")
-.classList
-.add("hidden");
-
-document.getElementById("otpStatus").style.display="none";
-
+document.getElementById("otpArea").classList.add("hidden");
+document.getElementById("verifiedArea").classList.add("hidden");
+const status=document.getElementById("otpStatus");
+status.style.display="none";
+status.textContent="";
 go("aadhaar");
 
 }
 
 
-function sendDemoOTP(){
+async function sendDemoOTP(){
 
-const aadhaar=
-document.getElementById("aadhaarNumber")
-.value
-.trim();
+const mobile=document.getElementById("verifyMobile").value.trim();
+const status=document.getElementById("otpStatus");
 
-const mobile=
-document.getElementById("verifyMobile")
-.value
-.trim();
-
-
-if(!/^\d{12}$/.test(aadhaar)){
-
-alert(
-"Enter a 12-digit DEMO Aadhaar number."
-);
-
-return;
-
+if(!/^\\d{10}$/.test(mobile)){
+  alert("Enter a valid 10-digit Indian mobile number.");
+  return;
 }
 
-
-if(!/^\d{10}$/.test(mobile)){
-
-alert(
-"Enter a valid 10-digit DEMO mobile number."
-);
-
-return;
-
-}
-
-
-demoOtpSent=true;
-
-const status=
-document.getElementById("otpStatus");
-
+const phone="+91"+mobile;
 status.style.display="block";
+status.className="verify-status";
+status.textContent="Sending SMS OTP...";
 
-status.className=
-"verify-status verified";
-
-status.innerHTML=`
-
-<b>📱 Demo OTP Sent</b>
-
-<br><br>
-
-A demonstration OTP has been generated.
-
-<br><br>
-
-<b>Demo OTP: 123456</b>
-
-`;
-
-document.getElementById("otpArea")
-.classList
-.remove("hidden");
+try{
+  const {error}=await supabaseClient.auth.signInWithOtp({phone});
+  if(error) throw error;
+  demoOtpSent=true;
+  verifiedPhoneE164=phone;
+  status.className="verify-status verified";
+  status.textContent="SMS OTP requested. Check your phone and enter the OTP received.";
+  document.getElementById("otpArea").classList.remove("hidden");
+}catch(error){
+  demoOtpSent=false;
+  status.className="verify-status failed";
+  status.textContent="Could not send OTP: "+(error.message||"Check Supabase Phone Auth and SMS provider settings.");
+}
 
 }
 
 
-function verifyDemoOTP(){
+async function verifyDemoOTP(){
 
 if(!demoOtpSent){
-
-alert(
-"Please request the OTP first."
-);
-
-return;
-
+  alert("Request an SMS OTP first.");
+  return;
 }
 
-const otp=
-document.getElementById("otp")
-.value
-.trim();
-
-
-if(otp!=="123456"){
-
-const status=
-document.getElementById("otpStatus");
-
-status.style.display="block";
-
-status.className=
-"verify-status failed";
-
-status.innerHTML=
-"❌ Incorrect demo OTP. Use 123456.";
-
-return;
-
+const token=document.getElementById("otp").value.trim();
+if(!/^\\d{6}$/.test(token)){
+  alert("Enter the 6-digit OTP received by SMS.");
+  return;
 }
 
-
-demoVerified=true;
-
-document.getElementById("otpArea")
-.classList
-.add("hidden");
-
-document.getElementById("verifiedArea")
-.classList
-.remove("hidden");
-
-
-const status=
-document.getElementById("otpStatus");
-
+const status=document.getElementById("otpStatus");
 status.style.display="block";
+status.className="verify-status";
+status.textContent="Verifying OTP...";
 
-status.className=
-"verify-status verified";
-
-status.innerHTML=
-"✅ Demo Aadhaar and OTP verification completed successfully.";
+try{
+  const {data,error}=await supabaseClient.auth.verifyOtp({
+    phone:verifiedPhoneE164,
+    token,
+    type:"sms"
+  });
+  if(error) throw error;
+  if(!data.session || !data.user) throw new Error("Supabase did not return an authenticated session.");
+  demoVerified=true;
+  verifiedApplicantPhone=verifiedPhoneE164.slice(-10);
+  document.getElementById("mobile").value=verifiedApplicantPhone;
+  document.getElementById("otpArea").classList.add("hidden");
+  document.getElementById("verifiedArea").classList.remove("hidden");
+  status.className="verify-status verified";
+  status.textContent="Mobile number verified successfully with Supabase Auth.";
+}catch(error){
+  demoVerified=false;
+  status.className="verify-status failed";
+  status.textContent="OTP verification failed: "+(error.message||"Check the OTP and try again.");
+}
 
 }
 
@@ -4525,15 +4363,9 @@ status.innerHTML=
 function continueToApplication(){
 
 if(!demoVerified){
-
-alert(
-"Please complete the verification first."
-);
-
-return;
-
+  alert("Please complete mobile OTP verification first.");
+  return;
 }
-
 openApplication();
 
 }
@@ -4630,95 +4462,102 @@ go("application");
 SUBMIT APPLICATION
 ===================================================== */
 
-function submitApplication(){
+async function submitApplication(){
 
-const name=
-document.getElementById("name")
-.value
-.trim();
-
-const mobile=
-document.getElementById("mobile")
-.value
-.trim();
-
-const email=
-document.getElementById("email")
-.value
-.trim();
-
-const dob=
-document.getElementById("dob")
-.value;
-
-const amount=
-Number(
-document.getElementById("appAmount")
-.value
-);
-
-const address=
-document.getElementById("address")
-.value
-.trim();
-
-const agreement=
-document.getElementById("agree")
-.checked;
-
-
-if(
-!name||
-!/^\d{10}$/.test(mobile)||
-!email||
-!dob||
-!amount||
-!address||
-!agreement
-){
-
-alert(
-"Please complete all required fields."
-);
-
-return;
-
+if(!demoVerified){
+  alert("Verify your mobile number with SMS OTP before submitting.");
+  go("aadhaar");
+  return;
 }
 
+const name=document.getElementById("name").value.trim();
+const mobile=document.getElementById("mobile").value.trim();
+const email=document.getElementById("email").value.trim();
+const dob=document.getElementById("dob").value;
+const amount=Number(document.getElementById("appAmount").value);
+const address=document.getElementById("address").value.trim();
+const agreement=document.getElementById("agree").checked;
+const occupation=document.getElementById("occupation").value;
+const tenureLabel=document.getElementById("appTenure").value;
+const tenureMonths=parseInt(tenureLabel,10)*12;
+const purpose=document.getElementById("purpose").value;
 
-if(
-amount>
-loanInfo[selectedLoan].max
-){
-
-alert(
-"Requested amount exceeds the displayed maximum."
-);
-
-return;
-
+if(!name||!/^\\d{10}$/.test(mobile)||!email||!dob||!amount||!address||!agreement){
+  alert("Please complete all required fields.");
+  return;
+}
+if(mobile!==verifiedApplicantPhone){
+  alert("The application mobile number must match the verified mobile number.");
+  return;
 }
 
+// Loan applicants must be at least 18. This is a prototype gate, not a bank eligibility decision.
+const birthDate=new Date(dob+"T00:00:00");
+const today=new Date();
+let age=today.getFullYear()-birthDate.getFullYear();
+const birthdayPassed=(today.getMonth()>birthDate.getMonth())||
+  (today.getMonth()===birthDate.getMonth()&&today.getDate()>=birthDate.getDate());
+if(!birthdayPassed) age--;
+if(Number.isNaN(birthDate.getTime())||age<18){
+  alert("Applicants must be at least 18 years old to submit a loan application.");
+  return;
+}
+if(amount>loanInfo[selectedLoan].max){
+  alert("Requested amount exceeds the displayed maximum.");
+  return;
+}
 
-const reference=
-"BBI-"+
-Date.now()
-.toString()
-.slice(-8);
+const preferred=lowest();
+const payload={
+  applicant_name:name,
+  mobile,
+  email,
+  date_of_birth:dob,
+  occupation,
+  loan_amount:amount,
+  tenure_months:tenureMonths,
+  loan_purpose:selectedLoan+" loan: "+purpose,
+  address,
+  consent_given:true,
+  selected_bank_name:preferred.bank[0],
+  loan_type:selectedLoan,
+  state:currentState,
+  district:currentDistrict
+};
 
+const submitButton=document.querySelector('#application button[onclick="submitApplication()"]');
+submitButton.disabled=true;
+submitButton.textContent="SUBMITTING SECURELY...";
 
-document.getElementById("thanksText").textContent=
+try{
+  const {data,error}=await supabaseClient.functions.invoke("submit-loan-application",{body:payload});
+  if(error) throw error;
+  if(data && data.error) throw new Error(data.error);
 
-"Thank you, "+
-name+
-". Your Bank Bridge India demonstration loan application has been received. Application Reference: "+
-reference+
-". The entered date of birth was "+
-formatInputDate(dob)+
-". Final loan approval must be completed directly with the selected bank.";
-
-
-go("thankyou");
+  const reference=data?.application?.id || "Saved";
+  const redirectUrl=data?.redirect_url;
+  document.getElementById("thanksText").textContent=
+    "Thank you, "+name+". Your application has been securely saved in Bank Bridge India. Application reference: "+reference+". The selected bank is "+(data?.selected_bank_name||preferred.bank[0])+". This is not a loan approval. Complete the bank's official application and verification process.";
+  if(redirectUrl && /^https:\\/\\//i.test(redirectUrl)){
+    const continueLink=document.createElement("a");
+    continueLink.href=redirectUrl;
+    continueLink.target="_blank";
+    continueLink.rel="noopener noreferrer";
+    continueLink.textContent="Continue to the selected bank's official application";
+    continueLink.className="primary";
+    continueLink.style.cssText="display:inline-block;padding:12px 18px;border-radius:7px;color:white;text-decoration:none;margin-top:12px";
+    const thanks=document.getElementById("thanksText");
+    thanks.appendChild(document.createElement("br"));
+    thanks.appendChild(continueLink);
+  }
+  go("thankyou");
+}catch(error){
+  console.error("Bank Bridge India application submission failed:",error);
+  alert("Application was not saved. "+(error.message||"Check that the database migration and Edge Function are deployed, and mobile OTP is enabled in Supabase."));
+}finally{
+  submitButton.disabled=false;
+  submitButton.textContent="SUBMIT LOAN APPLICATION";
+}
 
 }
 
