@@ -101,3 +101,46 @@ class ApplicationStatusHistory(Base):
     new_status: Mapped[str] = mapped_column(String(30), nullable=False)
     note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class BankIntegration(Base):
+    """Per-bank onboarding and connector readiness. Never store API secrets here."""
+    __tablename__ = "bank_integrations"
+    __table_args__ = (
+        CheckConstraint(
+            "integration_status IN ('not_connected', 'onboarding', 'sandbox', 'production', 'suspended')",
+            name="ck_bank_integration_status",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    bank_id: Mapped[int] = mapped_column(ForeignKey("banks.id", ondelete="CASCADE"), unique=True, nullable=False)
+    integration_status: Mapped[str] = mapped_column(String(30), default="not_connected", nullable=False)
+    integration_type: Mapped[str] = mapped_column(String(40), default="bank_direct_api", nullable=False)
+    partner_portal_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    api_documentation_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    last_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    public_status_note: Mapped[str] = mapped_column(String(500), default="Bank partnership/API access has not been activated.", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+
+
+class ApplicationBankRoute(Base):
+    """Tracks intended lender routing separately from actual bank submission."""
+    __tablename__ = "application_bank_routes"
+    __table_args__ = (
+        UniqueConstraint("application_id", "bank_id", name="uq_application_bank_route"),
+        CheckConstraint(
+            "route_status IN ('not_connected', 'ready_for_review', 'submitted', 'acknowledged', 'rejected', 'failed')",
+            name="ck_application_bank_route_status",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    application_id: Mapped[int] = mapped_column(ForeignKey("loan_applications.id", ondelete="CASCADE"), nullable=False, index=True)
+    bank_id: Mapped[int] = mapped_column(ForeignKey("banks.id", ondelete="RESTRICT"), nullable=False, index=True)
+    route_status: Mapped[str] = mapped_column(String(30), default="not_connected", nullable=False)
+    bank_reference: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_status_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utc_now, nullable=False)
+    status_note: Mapped[str] = mapped_column(String(500), default="Not submitted: bank integration is not active.", nullable=False)
