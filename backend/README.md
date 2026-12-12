@@ -1,33 +1,77 @@
-# Bank Bridge India — Backend API
+# Bank Bridge India — API and PostgreSQL database
 
-This is the first backend foundation for the existing Bank Bridge India website and the planned Flutter Android app.
+FastAPI backend shared by the existing website and planned Flutter app.
 
 ## Stack
-- Python + FastAPI
+- Python 3.11+
+- FastAPI + Pydantic v2
 - SQLAlchemy 2
-- PostgreSQL (recommended deployment database)
-- SQLite is used automatically for local first-run development if DATABASE_URL is not configured.
+- PostgreSQL 16 (recommended); SQLite fallback for local development
+- Alembic for schema migrations
 
-## Run locally
-1. Install Python 3.11 or newer.
-2. Create and activate a virtual environment.
-3. Install dependencies: `pip install -r requirements.txt`
-4. Copy `.env.example` to `.env` and configure DATABASE_URL for PostgreSQL when ready.
-5. Run from this folder: `uvicorn app.main:app --reload`
-6. Open `http://127.0.0.1:8000/docs` for interactive API documentation.
+## Database design
+- `banks`: verified bank directory metadata and official links
+- `loan_products`: Home, Personal, Education, Agriculture, Vehicle, Business and Gold
+- `bank_loan_offers`: bank/product interest-rate offers, source URL, verification date, validity date, demo flag and eligibility ranges
+- `loan_applications`: minimal enquiry details and generated reference
+- `application_status_history`: application status audit trail
 
-## Initial endpoints
-- GET /api/v1/health
-- GET /api/v1/banks?category=public
-- GET /api/v1/loan-products
-- GET /api/v1/rates?loan_product_id=1
-- POST /api/v1/applications
+No bank, interest-rate or customer records are fabricated by the seed script. It only creates the seven loan product categories. Add bank data and rates only after checking the bank's official website and record the source and verification date.
 
-## Important safety and production work still required
-- This is a development foundation, not a production-ready lending or banking system.
-- No Aadhaar numbers, OTPs, net-banking passwords, card PINs, or banking credentials are accepted or stored.
-- The existing demo Aadhaar/OTP screen must remain clearly marked as a demo or be removed from the live application flow. Never use a fixed OTP as real verification.
-- Rates are marked as demonstration data until verified against official bank sources, with source URL and verification date.
-- Add authentication, authorization, rate limiting, audit logging, encryption, retention/deletion policy, privacy notice, and Alembic migrations before production.
-- Loan eligibility output is informational only; it is not a bank approval or credit decision.
-- Loan applications submitted here are only received by this application, not submitted to or approved by a bank.
+## Run on Windows (VS Code terminal / PowerShell)
+1. Install Python 3.11+ and PostgreSQL 16 (or Docker Desktop).
+2. Open the repository folder, then:
+   ```powershell
+   cd backend
+   py -3.11 -m venv .venv
+   .venv\Scripts\Activate.ps1
+   python -m pip install --upgrade pip
+   pip install -r requirements.txt
+   Copy-Item .env.example .env
+   ```
+3. Edit `.env` and set your local PostgreSQL password in `DATABASE_URL`. Never commit `.env`.
+4. Create database `bank_bridge_india` in pgAdmin, then run:
+   ```powershell
+   python -m app.seed
+   uvicorn app.main:app --reload
+   ```
+5. Open `http://127.0.0.1:8000/docs`. Health: `http://127.0.0.1:8000/api/v1/health`.
+
+For Docker, set `POSTGRES_PASSWORD` in your shell and run `docker compose up --build` from this folder.
+
+## API
+- `GET /api/v1/health` — database connectivity
+- `GET /api/v1/meta` — currency and safety notices
+- `GET /api/v1/banks?category=public&page=1&page_size=20&search=...`
+- `GET /api/v1/loan-products`
+- `GET /api/v1/rates?loan_product_id=1&include_demo=false`
+- `POST /api/v1/applications` — create an enquiry with consent
+
+Example application JSON:
+```json
+{
+  "applicant_name": "Example Applicant",
+  "mobile_number": "+919876543210",
+  "email": "example@example.com",
+  "occupation": "Student",
+  "loan_product_id": 1,
+  "requested_amount": 250000,
+  "tenure_months": 60,
+  "purpose": "Education expenses",
+  "district": "Erode",
+  "state": "Tamil Nadu",
+  "consent_given": true
+}
+```
+
+## Important limitations and launch checklist
+This is a well-structured development backend, **not a certified banking or lending platform**. It is not deployed and has not been security-audited. Before real public use:
+- Add administrator authentication/authorization for bank and rate management.
+- Add user authentication, abuse protection/rate limiting, HTTPS, secrets management and encrypted backups.
+- Review privacy notice, consent wording, data retention/deletion, access logging and applicable Indian privacy requirements.
+- Add Alembic migration scripts and CI tests before schema changes in production.
+- Verify every interest rate directly with the lender; set `is_demo=false` only when supported by a current official source.
+- Connect the website and Flutter app to the deployed API; GitHub Pages alone cannot host this Python API or PostgreSQL database.
+- Loan enquiry submission here is not a bank submission, sanction, eligibility guarantee or approval.
+
+Never collect/store Aadhaar numbers, OTPs, net-banking passwords, card PINs or banking credentials in this application. This initial schema intentionally does not store date of birth or full residential address.

@@ -1,5 +1,6 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from decimal import Decimal
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, HttpUrl, field_validator
 
 
 class BankOut(BaseModel):
@@ -8,42 +9,63 @@ class BankOut(BaseModel):
     name: str
     category: str
     official_url: str
+    customer_care_url: str | None
+    is_active: bool
 
 
 class LoanProductOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     name: str
+    slug: str
     description: str
-    indicative_max_amount: float | None
+    indicative_max_amount: Decimal | None
 
 
 class RateOut(BaseModel):
+    id: int
     bank_name: str
+    bank_category: str
     loan_name: str
-    annual_rate: float
+    annual_rate: Decimal
+    rate_type: str
+    min_amount: Decimal | None
+    max_amount: Decimal | None
+    tenure_min_months: int | None
+    tenure_max_months: int | None
     is_demo: bool
     source_url: str
     verified_on: datetime | None
+    valid_until: datetime | None
 
 
 class ApplicationCreate(BaseModel):
     applicant_name: str = Field(min_length=2, max_length=120)
     mobile_number: str = Field(pattern=r"^[0-9+ -]{10,20}$")
     email: EmailStr
-    date_of_birth: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
     occupation: str = Field(min_length=2, max_length=80)
     loan_product_id: int = Field(gt=0)
-    requested_amount: float = Field(gt=0, le=100000000)
-    tenure_months: int = Field(gt=0, le=600)
+    requested_amount: Decimal = Field(gt=0, le=Decimal("100000000"))
+    tenure_months: int = Field(ge=1, le=600)
     purpose: str = Field(min_length=2, max_length=300)
     district: str = Field(min_length=2, max_length=100)
     state: str = Field(min_length=2, max_length=100)
-    address: str = Field(min_length=5, max_length=1000)
     consent_given: bool
+
+    @field_validator("applicant_name", "occupation", "purpose", "district", "state")
+    @classmethod
+    def strip_text(cls, value: str) -> str:
+        return value.strip()
 
 
 class ApplicationOut(BaseModel):
     reference_code: str
     status: str
     created_at: datetime
+
+
+class PaginatedBanks(BaseModel):
+    items: list[BankOut]
+    total: int
+    page: int
+    page_size: int
