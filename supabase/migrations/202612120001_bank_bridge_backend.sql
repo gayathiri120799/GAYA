@@ -122,6 +122,11 @@ alter table public.loan_applications add column if not exists loan_type text;
 alter table public.loan_applications add column if not exists applicant_state text;
 alter table public.loan_applications add column if not exists applicant_district text;
 
+-- Keep the verification status constraint compatible on both new and existing projects.
+alter table public.loan_applications drop constraint if exists loan_applications_verification_status_check;
+alter table public.loan_applications add constraint loan_applications_verification_status_check
+  check (verification_status in ('mobile_pending','mobile_verified','mobile_verified_aadhaar_demo','aadhaar_pending_partner','verified_by_partner'));
+
 -- Store only verification outcome/reference. Never store Aadhaar number, Aadhaar XML,
 -- OTP, card details, bank passwords or authentication secrets.
 create table if not exists public.verification_logs (
