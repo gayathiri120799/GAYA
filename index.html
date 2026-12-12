@@ -4508,7 +4508,17 @@ if(amount>loanInfo[selectedLoan].max){
 }
 
 const preferred=lowest();
+let catalogueBank=null;
+const {data:matchedBank,error:bankLookupError}=await supabaseClient
+  .from("banks")
+  .select("id,name")
+  .eq("name",preferred.bank[0])
+  .eq("active",true)
+  .maybeSingle();
+if(bankLookupError) throw bankLookupError;
+catalogueBank=matchedBank;
 const payload={
+  bank_id:catalogueBank?.id || null,
   applicant_name:name,
   mobile,
   email,
