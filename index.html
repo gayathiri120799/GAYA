@@ -3594,9 +3594,9 @@ url,
 
 /* =====================================================
 OFFICIAL BANK LOAN DESTINATIONS
-Only known official bank domains are used. If a category
-URL is not configured, use that bank's existing official
-website URL as the safe fallback.
+Only bank-owned HTTPS destinations are allowed. Use a
+category page first, then a verified loans landing page.
+If neither is verified, block the redirect.
 ===================================================== */
 
 const officialLoanDestinations = {
@@ -3661,7 +3661,10 @@ function getOfficialLoanDestination(){
   const bankName = selectedBank[0];
   const officialHome = selectedBank[2];
   const config = officialLoanDestinations[bankName] || {};
-  const destination = (config.categories && config.categories[selectedLoan]) || config.loans || officialHome;
+  const destination = (config.categories && config.categories[selectedLoan]) || config.loans;
+  if (!destination) {
+    throw new Error("A verified official loans page is not configured for " + bankName + ". The redirect has been stopped to protect you from an unverified destination.");
+  }
 
   let parsed;
   try {
