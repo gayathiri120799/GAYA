@@ -87,6 +87,14 @@ def bank_integrations(db: Session = Depends(get_db)):
     ]
 
 
+@app.get("/api/v1/identity/providers", response_model=list[schemas.IdentityProviderOut], tags=["Identity"])
+def identity_providers(db: Session = Depends(get_db)):
+    """Show the configured identity pathways and their real authorisation state."""
+    return db.scalars(
+        select(models.IdentityProvider).order_by(models.IdentityProvider.provider_type, models.IdentityProvider.provider_name)
+    ).all()
+
+
 @app.get("/api/v1/loan-products", response_model=list[schemas.LoanProductOut], tags=["Loans"])
 def list_loan_products(db: Session = Depends(get_db)):
     query = select(models.LoanProduct).where(models.LoanProduct.is_active.is_(True)).order_by(models.LoanProduct.name)
@@ -145,6 +153,8 @@ def create_application(payload: schemas.ApplicationCreate, db: Session = Depends
     if product is None or not product.is_active:
         raise HTTPException(status_code=404, detail="Loan product not found.")
     selected_ids = sorted(set(payload.target_bank_ids))
+    if selected_ids and not payload.share_with_selected_banks_consent:
+        raise HTTPException(status_code=400, detail="Separate consent to share this enquiry with the selected bank(s) is required.")
     if selected_ids:
         active_banks = db.scalars(
             select(models.Bank).where(
@@ -155,7 +165,7 @@ def create_application(payload: schemas.ApplicationCreate, db: Session = Depends
         if len(active_banks) != len(selected_ids):
             raise HTTPException(status_code=400, detail="One or more selected banks are invalid or inactive.")
     reference = "BBI-" + secrets.token_hex(5).upper()
-    application_data = payload.model_dump(exclude={"target_bank_ids"})
+    application_data = payload.model_dump(exclude={"target_bank_ids", "share_with_selected_banks_consent"})
     application = models.LoanApplication(reference_code=reference, **application_data)
     db.add(application)
     db.flush()
@@ -165,6 +175,23 @@ def create_application(payload: schemas.ApplicationCreate, db: Session = Depends
         new_status="received",
         note="Enquiry received by Bank Bridge India; this is not a bank submission.",
     ))
+    db.add(models.ApplicantConsent(
+        application_id=application.id,
+        purpose="application_processing",
+        consent_text_version="bbi-application-v1",
+        granted=True,
+        captured_via="api",
+    ))
+    if selected_ids:
+        for bank_id in selected_ids:
+            db.add(models.ApplicantConsent(
+                application_id=application.id,
+                bank_id=bank_id,
+                purpose="share_with_bank",
+                consent_text_version="bbi-bank-sharing-v1",
+                granted=True,
+                captured_via="api",
+            ))
     for bank_id in selected_ids:
         db.add(models.ApplicationBankRoute(
             application_id=application.id,
