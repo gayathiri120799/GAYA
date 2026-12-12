@@ -102,6 +102,7 @@ class ApplicationTrackingOut(BaseModel):
 
 
 class IdentityProviderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id: int
     provider_name: str
     provider_type: str
