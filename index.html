@@ -1082,91 +1082,54 @@ CALCULATE REPAYMENT
 </section>
 
 
-<!-- =====================================================
-AADHAAR DEMO VERIFICATION
-===================================================== -->
-
-<!-- =====================================================
-PHONE OTP VERIFICATION
-===================================================== -->
-
+<!-- APPLICANT IDENTITY AND MOBILE VERIFICATION -->
 <section id="aadhaar" class="page">
-
 <div class="wrap">
-
 <button class="gray" onclick="go('result')">← Back</button>
-
 <h1 class="center">🔐 Applicant Verification</h1>
 
-<p class="sub">Complete both independent checks: mobile SMS OTP and UIDAI-authorised Aadhaar OTP. Loan submission remains locked until both are genuinely verified.</p>
-
 <div class="box">
-<h2>🪪 Step 1 — Aadhaar OTP Verification</h2>
-<div class="notice">
-<b>UIDAI-authorised integration required</b><br><br>
-Aadhaar OTP can only be requested through an approved AUA/Sub-AUA and ASA/provider connection. Bank Bridge India does not yet have provider credentials configured, so no Aadhaar number or OTP will be transmitted and no verification will be claimed until onboarding is complete.
+<h2>Aadhaar Identity Verification</h2>
+<p><strong>Aadhaar authentication is not connected yet.</strong></p>
+<p>Bank Bridge India does not currently have an active UIDAI-authorised AUA/Sub-AUA authentication connection. For your safety, this page will not collect your Aadhaar number or claim that your Aadhaar is verified.</p>
+<p>Real Aadhaar OTP verification can be enabled here after the authorised provider supplies its approved API, client application requirements and production credentials. The OTP must be generated through UIDAI's authorised authentication process and delivered to the mobile number registered with Aadhaar.</p>
+<div class="notice" role="status" aria-live="polite">
+<strong>Aadhaar verification status: Pending authorised integration.</strong><br>
+No Aadhaar number is requested, no Aadhaar OTP is generated, and no Aadhaar verification is claimed.
 </div>
-<div class="fg">
-<label for="aadhaarNumber">12-digit Aadhaar number</label>
-<input id="aadhaarNumber" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Available after authorised provider activation" disabled>
-</div>
-<div class="fg">
-<label style="color:#555;font-weight:400"><input id="aadhaarConsent" type="checkbox" disabled style="width:auto;margin-right:8px">I consent to Aadhaar authentication for this application.</label>
-</div>
-<button class="orange wide" type="button" onclick="requestAadhaarOTP()" disabled title="Available after authorised provider onboarding">REQUEST AADHAAR OTP</button>
-<div id="aadhaarStatus" class="verify-status failed" role="status" aria-live="polite" style="display:block">
-Aadhaar verification: Pending authorised provider integration. No Aadhaar verification is currently available.
-</div>
-<div id="aadhaarOtpArea" class="hidden">
-<div class="fg">
-<label for="aadhaarOtp">Aadhaar OTP</label>
-<input id="aadhaarOtp" type="password" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
-</div>
-<button class="green wide" type="button" onclick="verifyAadhaarOTP()">VERIFY AADHAAR OTP</button>
-</div>
-<p class="small">The Aadhaar OTP must be sent by UIDAI to the mobile number registered with Aadhaar. A separately verified mobile number is not proof that it matches the Aadhaar-registered number.</p>
-</div></div>
-
-<br>
-
-<div class="notice">
-<b>Mobile number verification for Bank Bridge India</b><br><br>
-The following step verifies only the applicant's mobile number using the SMS provider configured in Supabase. It is separate from Aadhaar authentication. Do not enter your Aadhaar OTP here.
 </div>
 
 <br>
 
 <div class="box otp-box">
+<h2>Mobile number verification for Bank Bridge India</h2>
+<p>The following step verifies only the applicant's mobile number using the SMS provider configured in Supabase. It is separate from Aadhaar authentication. Do not enter your Aadhaar OTP here.</p>
 
 <h2>Step 1 — Mobile Number</h2>
-
 <div class="fg">
 <label for="verifyMobile">Indian mobile number</label>
 <input id="verifyMobile" type="tel" maxlength="10" inputmode="numeric" autocomplete="tel-national" placeholder="10-digit mobile number">
 </div>
-
-<button class="orange wide" onclick="sendDemoOTP()">SEND SMS OTP</button>
-
+<button class="orange wide" type="button" onclick="sendDemoOTP()">SEND SMS OTP</button>
 <div id="otpStatus" class="verify-status" role="status" aria-live="polite"></div>
 
 <br>
 
 <div id="otpArea" class="hidden">
-<h2>Step 2 — Enter OTP</h2>
+<h2>Step 2 — Enter SMS OTP</h2>
 <div class="fg">
-<label for="otp">6-digit OTP</label>
+<label for="otp">6-digit SMS OTP</label>
 <input id="otp" class="otp-input" type="text" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••">
 </div>
-<button class="green wide" onclick="verifyDemoOTP()">VERIFY OTP</button>
+<button class="green wide" type="button" onclick="verifyDemoOTP()">VERIFY OTP</button>
 </div>
 
 <div id="verifiedArea" class="hidden">
 <br>
-<div class="success"><b>✅ Mobile number verified</b><br><br>Your Supabase authentication session is active.</div>
+<div class="success"><strong>✅ Mobile number verified</strong><br><br>Your mobile number was verified through Supabase Phone Authentication. This does not verify Aadhaar.</div>
 <br>
-<button class="orange wide" onclick="continueToApplication()">CONTINUE TO LOAN APPLICATION</button>
+<button class="orange wide" type="button" onclick="continueToApplication()">CONTINUE TO LOAN APPLICATION</button>
 </div>
-
 </div>
 </div>
 </section>
