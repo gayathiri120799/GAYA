@@ -52,6 +52,7 @@ class ApplicationCreate(BaseModel):
     state: str = Field(min_length=2, max_length=100)
     consent_given: bool
     target_bank_ids: list[int] = Field(default_factory=list, max_length=20)
+    share_with_selected_banks_consent: bool = False
 
     @field_validator("applicant_name", "occupation", "purpose", "district", "state")
     @classmethod
@@ -98,3 +99,14 @@ class ApplicationTrackingOut(BaseModel):
     status: str
     created_at: datetime
     bank_routes: list[ApplicationRouteOut]
+
+
+class IdentityProviderOut(BaseModel):
+    id: int
+    provider_name: str
+    provider_type: str
+    authorization_status: str
+    partner_entity_name: str | None
+    official_documentation_url: str | None
+    public_status_note: str
+    last_verified_at: datetime | None
