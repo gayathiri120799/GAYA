@@ -15,6 +15,8 @@ FastAPI backend shared by the existing website and planned Flutter app.
 - `bank_loan_offers`: bank/product interest-rate offers, source URL, verification date, validity date, demo flag and eligibility ranges
 - `loan_applications`: minimal enquiry details and generated reference
 - `application_status_history`: application status audit trail
+- `bank_integrations`: per-bank onboarding status (`not_connected`, `onboarding`, `sandbox`, `production`, `suspended`); stores documentation links/status only, never API secrets
+- `application_bank_routes`: one record per selected lender for each enquiry, including truthful routing status and any bank acknowledgement reference
 
 No bank, interest-rate or customer records are fabricated by the seed script. It only creates the seven loan product categories. Add bank data and rates only after checking the bank's official website and record the source and verification date.
 
@@ -45,7 +47,9 @@ For Docker, set `POSTGRES_PASSWORD` in your shell and run `docker compose up --b
 - `GET /api/v1/banks?category=public&page=1&page_size=20&search=...`
 - `GET /api/v1/loan-products`
 - `GET /api/v1/rates?loan_product_id=1&include_demo=false`
-- `POST /api/v1/applications` — create an enquiry with consent
+- `GET /api/v1/bank-integrations` — bank directory plus current partnership/API readiness
+- `POST /api/v1/applications` — create an enquiry with consent; optional `target_bank_ids` creates a separate route record for each selected bank
+- `GET /api/v1/applications/{reference_code}?email=...` — private enquiry tracking and lender-route status
 
 Example application JSON:
 ```json
@@ -60,18 +64,34 @@ Example application JSON:
   "purpose": "Education expenses",
   "district": "Erode",
   "state": "Tamil Nadu",
-  "consent_given": true
+  "consent_given": true,
+  "target_bank_ids": []
 }
 ```
 
+## All-bank integration approach
+
+The platform is designed for a bank-by-bank connector model. Each bank can move through:
+1. `not_connected` — no partner access; applications must not be represented as submitted.
+2. `onboarding` — partnership discussion and due diligence in progress.
+3. `sandbox` — bank has granted test access; test transactions only.
+4. `production` — production access has been approved and the connector has passed bank-specific testing.
+5. `suspended` — connector disabled.
+
+The current API provides the registry and records selected lender routes as `not_connected`. It does not yet call any bank's Loan Origination System (LOS), and it must not change a route to `submitted` without a real bank API response and acknowledgement. A separate adapter, secure credential configuration, signed agreement, bank testing and production approval are required for each lender. Do not put API keys, client secrets, certificates or passwords in GitHub or database text fields; use the deployment platform's secret manager.
+
+The bank directory is intentionally not prefilled with guessed names or links. Add each lender only after its legal name, category and official URL are checked against an authoritative source. Interest rates must have a current official source and verification date. A missing bank record means the directory data still needs to be populated; it does not mean the bank is technically unsupported.
+
+The new tables are created by `python -m app.seed` because the seed command runs SQLAlchemy metadata creation before adding the loan catalogue. For an existing production database, take a backup before running schema changes.
+
 ## Important limitations and launch checklist
 This is a well-structured development backend, **not a certified banking or lending platform**. It is not deployed and has not been security-audited. Before real public use:
-- Add administrator authentication/authorization for bank and rate management.
+- Add administrator authentication/authorization for bank, connector and rate management before exposing management operations.
 - Add user authentication, abuse protection/rate limiting, HTTPS, secrets management and encrypted backups.
 - Review privacy notice, consent wording, data retention/deletion, access logging and applicable Indian privacy requirements.
 - Add Alembic migration scripts and CI tests before schema changes in production.
 - Verify every interest rate directly with the lender; set `is_demo=false` only when supported by a current official source.
 - Connect the website and Flutter app to the deployed API; GitHub Pages alone cannot host this Python API or PostgreSQL database.
-- Loan enquiry submission here is not a bank submission, sanction, eligibility guarantee or approval.
+- Loan enquiry submission here is not a bank submission, sanction, eligibility guarantee or approval. The current bank connector registry is a foundation, not a live connection to every Indian bank.
 
 Never collect/store Aadhaar numbers, OTPs, net-banking passwords, card PINs or banking credentials in this application. This initial schema intentionally does not store date of birth or full residential address.
