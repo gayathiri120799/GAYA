@@ -4,8 +4,8 @@
 // NEVER place a service-role/secret key in this file.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-const SUPABASE_PUBLISHABLE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://xfhkgedunupxzhatjxcq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PCrWq4CUXPdX2-RnOzNVFw_F4OJ5CbX";
 
 if (SUPABASE_URL.includes("YOUR_") || SUPABASE_PUBLISHABLE_KEY.includes("YOUR_")) {
   console.warn("Bank Bridge India: configure Supabase URL and publishable key.");
