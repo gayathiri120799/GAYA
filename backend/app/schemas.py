@@ -51,6 +51,7 @@ class ApplicationCreate(BaseModel):
     district: str = Field(min_length=2, max_length=100)
     state: str = Field(min_length=2, max_length=100)
     consent_given: bool
+    target_bank_ids: list[int] = Field(default_factory=list, max_length=20)
 
     @field_validator("applicant_name", "occupation", "purpose", "district", "state")
     @classmethod
@@ -69,3 +70,31 @@ class PaginatedBanks(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class BankIntegrationOut(BaseModel):
+    bank_id: int
+    bank_name: str
+    category: str
+    integration_status: str
+    integration_type: str
+    partner_portal_url: str | None
+    api_documentation_url: str | None
+    last_verified_at: datetime | None
+    public_status_note: str
+
+
+class ApplicationRouteOut(BaseModel):
+    bank_id: int
+    bank_name: str
+    route_status: str
+    bank_reference: str | None
+    submitted_at: datetime | None
+    status_note: str
+
+
+class ApplicationTrackingOut(BaseModel):
+    reference_code: str
+    status: str
+    created_at: datetime
+    bank_routes: list[ApplicationRouteOut]
