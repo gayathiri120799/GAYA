@@ -97,7 +97,7 @@ Deno.serve(async (req) => {
     loan_purpose: input.loan_purpose ? String(input.loan_purpose).slice(0, 500) : null,
     address: input.address ? String(input.address).slice(0, 1000) : null,
     consent_given: true,
-    verification_status: "mobile_pending",
+    verification_status: "mobile_verified",
     status: "submitted",
   };
 
