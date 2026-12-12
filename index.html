@@ -1098,15 +1098,33 @@ PHONE OTP VERIFICATION
 
 <h1 class="center">🔐 Applicant Verification</h1>
 
-<p class="sub">Verify your mobile number using Supabase SMS OTP before submitting an application.</p>
+<p class="sub">Complete both independent checks: mobile SMS OTP and UIDAI-authorised Aadhaar OTP. Loan submission remains locked until both are genuinely verified.</p>
 
 <div class="box">
-<h2>🪪 Aadhaar Identity Verification</h2>
+<h2>🪪 Step 1 — Aadhaar OTP Verification</h2>
 <div class="notice">
-<b>Aadhaar authentication is not connected yet.</b><br><br>
-Bank Bridge India does not currently have an active UIDAI-authorised AUA/Sub-AUA authentication connection. For your safety, this page will not collect your Aadhaar number or claim that your Aadhaar is verified.
+<b>UIDAI-authorised integration required</b><br><br>
+Aadhaar OTP can only be requested through an approved AUA/Sub-AUA and ASA/provider connection. Bank Bridge India does not yet have provider credentials configured, so no Aadhaar number or OTP will be transmitted and no verification will be claimed until onboarding is complete.
 </div>
-<p class="small">Real Aadhaar OTP verification can be enabled here after the authorised provider supplies its approved API, client application requirements and production credentials. The OTP must be generated through UIDAI's authorised authentication process and delivered to the mobile number registered with Aadhaar.</p>
+<div class="fg">
+<label for="aadhaarNumber">12-digit Aadhaar number</label>
+<input id="aadhaarNumber" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Available after authorised provider activation" disabled>
+</div>
+<div class="fg">
+<label style="color:#555;font-weight:400"><input id="aadhaarConsent" type="checkbox" disabled style="width:auto;margin-right:8px">I consent to Aadhaar authentication for this application.</label>
+</div>
+<button class="orange wide" type="button" onclick="requestAadhaarOTP()" disabled title="Available after authorised provider onboarding">REQUEST AADHAAR OTP</button>
+<div id="aadhaarStatus" class="verify-status failed" role="status" aria-live="polite" style="display:block">
+Aadhaar verification: Pending authorised provider integration. No Aadhaar verification is currently available.
+</div>
+<div id="aadhaarOtpArea" class="hidden">
+<div class="fg">
+<label for="aadhaarOtp">Aadhaar OTP</label>
+<input id="aadhaarOtp" type="password" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
+</div>
+<button class="green wide" type="button" onclick="verifyAadhaarOTP()">VERIFY AADHAAR OTP</button>
+</div>
+<p class="small">The Aadhaar OTP must be sent by UIDAI to the mobile number registered with Aadhaar. A separately verified mobile number is not proof that it matches the Aadhaar-registered number.</p>
 </div></div>
 
 <br>
@@ -4375,8 +4393,28 @@ if(!demoVerified){
   alert("Please complete mobile OTP verification first.");
   return;
 }
+if(!aadhaarVerified){
+  alert("Aadhaar verification is not yet available. Bank Bridge India must first connect an authorised UIDAI AUA/Sub-AUA provider.");
+  return;
+}
 openApplication();
 
+}
+
+// Aadhaar verification is fail-closed until an authorised provider is onboarded.
+let aadhaarVerified=false;
+async function requestAadhaarOTP(){
+  const status=document.getElementById("aadhaarStatus");
+  status.style.display="block";
+  status.className="verify-status failed";
+  status.textContent="Aadhaar OTP cannot be requested yet. Complete authorised UIDAI provider onboarding and configure its approved backend integration first. No Aadhaar data was transmitted.";
+}
+async function verifyAadhaarOTP(){
+  aadhaarVerified=false;
+  const status=document.getElementById("aadhaarStatus");
+  status.style.display="block";
+  status.className="verify-status failed";
+  status.textContent="Aadhaar verification is unavailable until the authorised UIDAI provider integration is configured. No OTP was verified.";
 }
 
 
@@ -4475,6 +4513,11 @@ async function submitApplication(){
 
 if(!demoVerified){
   alert("Verify your mobile number with SMS OTP before submitting.");
+  go("aadhaar");
+  return;
+}
+if(!aadhaarVerified){
+  alert("Aadhaar verification through an authorised UIDAI provider is required before submission. It is currently pending provider onboarding.");
   go("aadhaar");
   return;
 }
