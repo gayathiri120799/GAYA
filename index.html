@@ -3603,21 +3603,31 @@ website URL as the safe fallback.
 const officialLoanDestinations = {
   "State Bank of India": {
     loans: "https://sbi.bank.in/web/personal-banking/loans",
-    categories: {
-      Personal: "https://sbi.bank.in/web/personal-banking/loans/personal-loans"
-    }
+    categories: { Personal: "https://sbi.bank.in/web/personal-banking/loans/personal-loans" }
   },
   "Bank of Baroda": {
     loans: "https://bankofbaroda.bank.in/loans",
-    categories: {
-      Personal: "https://bankofbaroda.bank.in/loans/personal-loan"
-    }
+    categories: { Personal: "https://bankofbaroda.bank.in/loans/personal-loan" }
+  },
+  "Bank of India": {
+    loans: "https://bankofindia.bank.in/personal-loan",
+    categories: { Personal: "https://bankofindia.bank.in/personal-loan" }
+  },
+  "Canara Bank": {
+    loans: "https://canarites.canarabank.bank.in/QR_CANARA/Home/LoanProducts"
+  },
+  "Indian Bank": {
+    loans: "https://indianbank.bank.in/en/online-loans"
+  },
+  "Punjab National Bank": {
+    loans: "https://www.pnb.bank.in/loans.html"
+  },
+  "Union Bank of India": {
+    loans: "https://www.unionbankofindia.bank.in/en/subcatlist/retail"
   },
   "HDFC Bank": {
     loans: "https://www.hdfc.bank.in/",
-    categories: {
-      Personal: "https://www.hdfc.bank.in/personal-loan"
-    }
+    categories: { Personal: "https://www.hdfc.bank.in/personal-loan" }
   },
   "ICICI Bank": {
     loans: "https://www.icici.bank.in/personal-banking/loans",
@@ -3628,11 +3638,20 @@ const officialLoanDestinations = {
   },
   "Axis Bank": {
     loans: "https://www.axis.bank.in/",
-    categories: {
-      Personal: "https://www.axis.bank.in/loans/personal-loan"
-    }
+    categories: { Personal: "https://www.axis.bank.in/loans/personal-loan" }
+  },
+  "Kotak Mahindra Bank": {
+    loans: "https://www.kotak.bank.in/en/personal-banking/loans.html",
+    categories: { Personal: "https://www.kotak.bank.in/en/personal-banking/loans/personal-loan.html" }
+  },
+  "IndusInd Bank": {
+    loans: "https://www.indusind.bank.in/"
+  },
+  "IDFC FIRST Bank": {
+    loans: "https://www.idfcfirst.bank.in/personal-banking/loans",
+    categories: { Personal: "https://www.idfcfirst.bank.in/personal-banking/loans/personal-loan" }
   }
-};
+};;
 
 function getOfficialLoanDestination(){
   if (!selectedBank || !selectedBank[0] || !selectedBank[2]) {
@@ -3659,8 +3678,16 @@ function getOfficialLoanDestination(){
   const destinationHost = parsed.hostname.toLowerCase();
   const approvedHosts = {
     "State Bank of India": ["sbi.co.in", "sbi.bank.in"],
+    "Bank of India": ["bankofindia.co.in", "bankofindia.bank.in"],
+    "Canara Bank": ["canarabank.com", "canarabank.bank.in"],
+    "Indian Bank": ["indianbank.in", "indianbank.bank.in"],
+    "Punjab National Bank": ["pnbindia.in", "pnb.bank.in"],
+    "Union Bank of India": ["unionbankofindia.co.in", "unionbankofindia.bank.in"],
     "HDFC Bank": ["hdfcbank.com", "hdfc.bank.in"],
-    "Axis Bank": ["axisbank.com", "axis.bank.in"]
+    "Axis Bank": ["axisbank.com", "axis.bank.in"],
+    "Kotak Mahindra Bank": ["kotak.com", "kotak.bank.in"],
+    "IndusInd Bank": ["indusind.com", "indusind.bank.in"],
+    "IDFC FIRST Bank": ["idfcfirstbank.com", "idfcfirst.bank.in"]
   };
   const allowedHosts = approvedHosts[bankName] || [officialHost];
   const hostIsApproved = allowedHosts.some(host =>
