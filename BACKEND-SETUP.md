@@ -1,77 +1,60 @@
-# Bank Bridge India — Supabase backend prototype
+# Bank Bridge India — Supabase prototype connection
 
-This adds backend files only. It does not overwrite or redesign index.html, its styles,
-its existing calculations, or existing navigation.
+The frontend in `index.html` is now wired to the Supabase project using the publishable key only.
 
-## Included
-- PostgreSQL schema for bank catalogue, loan products, profiles, applications,
-  eligibility snapshots, repayment schedules, verification audit records and status history.
-- Row Level Security (RLS): public users can read active catalogue data; personal
-  application data is owner-only.
-- submit-loan-application Edge Function: requires login, validates inputs, saves
-  the application, and returns a bank redirect URL from the trusted catalogue.
-- Phone OTP is designed for Supabase Auth. SMS provider setup is required.
-- Aadhaar remains explicitly demo-only until an authorized UIDAI ecosystem provider
-  and approvals are in place.
+## What is connected in code
+- Supabase JS v2 browser client.
+- Real phone SMS OTP sign-in and verification through Supabase Auth.
+- Authenticated loan application submission through the `submit-loan-application` Edge Function.
+- The selected bank name, loan type, state and district are saved with the application.
+- If the selected bank exists in the Supabase `banks` catalogue, the frontend sends its database ID and the Edge Function returns only the HTTPS loan URL stored in that trusted catalogue.
+- The frontend blocks applicants under 18; the Edge Function checks age and verifies that the submitted mobile number matches the authenticated Supabase phone.
+- Aadhaar number entry and fake demo OTP have been removed from the applicant verification flow. Aadhaar authentication is not enabled.
 
-## 1. Create a Supabase project
-1. Open https://supabase.com/dashboard and create a project.
-2. Save the project URL and publishable key. Do not share the database password or
-   service-role/secret key.
-3. In SQL Editor, run the complete file:
-   supabase/migrations/202612120001_bank_bridge_backend.sql
+## Important: code is committed, but the Supabase project still needs setup
+A GitHub commit does not run SQL in your Supabase database or deploy an Edge Function. Complete the steps below before treating the application as live.
 
-## 2. Configure phone OTP
-1. Supabase Dashboard → Authentication → Providers → Phone.
+## 1. Apply the database migration
+1. Open the Supabase project dashboard.
+2. Open **SQL Editor** → **New query**.
+3. Copy the complete contents of `supabase/migrations/202612120001_bank_bridge_backend.sql` from this repository.
+4. Paste it into SQL Editor and click **Run**.
+5. Check **Table Editor** for the tables: `profiles`, `banks`, `loan_products`, `loan_applications`, `verification_logs`, and the supporting tables.
+
+## 2. Enable phone OTP
+1. Supabase Dashboard → **Authentication** → **Providers** → **Phone**.
 2. Enable phone sign-in.
-3. Configure a supported SMS provider and its credentials.
-4. Configure allowed redirect URLs for your GitHub Pages site:
-   https://gayathiri120799.github.io
-   and your exact site URL.
-5. Test with a provider-approved test number first. A real SMS provider may charge.
+3. Configure a supported SMS provider and its credentials. Without this, the website cannot send real OTPs.
+4. Add the site URL to Authentication URL Configuration / allowed redirect URLs:
+   `https://gayathiri120799.github.io`
+5. Test with an approved test number first. SMS delivery may incur provider charges.
 
-The current website has no account/sign-in screen. Therefore OTP authentication and
-submitting a personal application cannot be connected end-to-end without adding a
-sign-in step to the frontend. This backend setup deliberately does not bypass user
-authentication or make applicant records public.
+## 3. Deploy the Edge Function
+Install the Supabase CLI, then run from the repository root:
 
-## 3. Install Supabase CLI and deploy the function
-Install the Supabase CLI: https://supabase.com/docs/guides/cli
-Then from the repository root:
 ```bash
 supabase login
-supabase link --project-ref YOUR_PROJECT_REF
+supabase link --project-ref xfhkgedunupxzhatjxcq
 supabase functions deploy submit-loan-application
 ```
 
-## 4. Add catalogue data
-Use Supabase Table Editor to add banks and loan_products. Enter only verified HTTPS
-official bank URLs. Set interest rates with their source and rate_updated_at date.
-Do not label demonstration rates as live bank offers.
+The function uses Supabase-managed server environment variables. Never put the service-role key in `index.html`, any browser file, or GitHub.
 
-## 5. Frontend connection (next integration step)
-The existing GitHub Pages frontend is a static HTML app with inline JavaScript and
-currently demonstrates Aadhaar/OTP locally. It has no Supabase authentication session.
-To connect actual applicant records, the next frontend patch must:
-- Load Supabase JS v2 and initialize it with project URL + publishable key.
-- Add a phone sign-in/OTP verification step using Supabase Auth.
-- Replace the demo-only application submit handler with a POST to
-  /functions/v1/submit-loan-application using the signed-in user's access token.
-- Read redirect_url returned by the function and show a confirmation before opening it.
-- Keep the current UI, colors, pages and all existing features unchanged.
-- Remove the demo Aadhaar input from any real-user flow; never ask users for a real
-  Aadhaar number in this prototype.
+## 4. Add trusted bank catalogue records
+The existing website's comparison list is still labelled as demonstration rates. To enable a verified bank redirect:
+1. Add the matching bank name to Supabase `banks`.
+2. Set its category to `public`, `private`, or `rrb`.
+3. Add only verified HTTPS values for `official_website`, `net_banking_url`, and `loan_application_url`.
+4. Set `active = true`.
 
-No frontend files have been changed in this backend-only commit.
+Until the matching bank row and official loan URL exist, an application can be saved with its selected bank name but no bank redirect is returned.
 
-## 6. Security and scope notes
-- Do not place SUPABASE_SERVICE_ROLE_KEY in index.html, script files, GitHub Pages
-  variables or any public repository file.
-- Only use SUPABASE_PUBLISHABLE_KEY in browser code.
-- Aadhaar live verification is NOT enabled. No UIDAI connection is created by this setup.
-- Bank direct API integration is NOT enabled. This version redirects users to the
-  verified bank URL configured in the catalogue.
-- Eligibility and EMI estimates are informational, not bank approval or sanctioned
-  loan offers. Confirm terms directly with the bank.
-- Before collecting real applicant personal data, complete a privacy notice, consent
-  and retention policy, security review, and legal/compliance review.
+## 5. Current limitations
+- Aadhaar / UIDAI verification is not enabled. Do not ask users to enter Aadhaar numbers or OTPs. Live Aadhaar authentication requires an authorized UIDAI ecosystem provider and the required approvals.
+- Direct bank API / loan origination integration is not enabled. The prototype can redirect to verified official bank URLs only.
+- The frontend's existing bank/rate comparison content is demonstration data; it is not live bank pricing.
+- The prototype stores personal application information. Before real public use, complete a privacy notice, consent, data retention policy, security review and legal/compliance review.
+- Applicants must be at least 18. This is not a credit decision or loan approval.
+
+## Repository
+https://github.com/gayathiri120799/GAYA
