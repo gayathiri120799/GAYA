@@ -3626,7 +3626,7 @@ const officialLoanDestinations = {
     loans: "https://www.unionbankofindia.bank.in/en/subcatlist/retail"
   },
   "HDFC Bank": {
-    loans: "https://www.hdfc.bank.in/",
+    loans: "https://www.hdfc.bank.in/loans",
     categories: { Personal: "https://www.hdfc.bank.in/personal-loan" }
   },
   "ICICI Bank": {
@@ -3637,7 +3637,7 @@ const officialLoanDestinations = {
     }
   },
   "Axis Bank": {
-    loans: "https://www.axis.bank.in/",
+    loans: "https://www.axis.bank.in/loans",
     categories: { Personal: "https://www.axis.bank.in/loans/personal-loan" }
   },
   "Kotak Mahindra Bank": {
@@ -3645,13 +3645,14 @@ const officialLoanDestinations = {
     categories: { Personal: "https://www.kotak.bank.in/en/personal-banking/loans/personal-loan.html" }
   },
   "IndusInd Bank": {
-    loans: "https://www.indusind.bank.in/"
+    loans: "https://www.indusind.bank.in/",
+    categories: { Personal: "https://www.indusind.bank.in/in/en/personal/loans/personal-loan.html" }
   },
   "IDFC FIRST Bank": {
     loans: "https://www.idfcfirst.bank.in/personal-banking/loans",
     categories: { Personal: "https://www.idfcfirst.bank.in/personal-banking/loans/personal-loan" }
   }
-};;
+};
 
 function getOfficialLoanDestination(){
   if (!selectedBank || !selectedBank[0] || !selectedBank[2]) {
@@ -3722,12 +3723,12 @@ function confirmAndOpenOfficialLoan(){
       : "official bank website";
 
   const message =
-    "You are leaving Bank Bridge India.\\n\\n" +
-    "Bank: " + destination.bankName + "\\n" +
-    "Loan type: " + destination.loanType + "\\n" +
-    "Destination: " + destinationType + "\\n\\n" +
+    "You are leaving Bank Bridge India.\n\n" +
+    "Bank: " + destination.bankName + "\n" +
+    "Loan type: " + destination.loanType + "\n" +
+    "Destination: " + destinationType + "\n\n" +
     "Your application will be completed directly on the bank's website. " +
-    "Bank Bridge India will not submit or track the application.\\n\\n" +
+    "Bank Bridge India will not submit or track the application.\n\n" +
     "Continue to the official bank website?";
 
   if (!window.confirm(message)) return;
@@ -4601,12 +4602,12 @@ const destinationType = destination.isCategorySpecific
     : "official bank website";
 
 const confirmation =
-  "You are leaving Bank Bridge India.\\n\\n" +
-  "Bank: " + destination.bankName + "\\n" +
-  "Loan type: " + destination.loanType + "\\n" +
-  "Destination: " + destinationType + "\\n\\n" +
+  "You are leaving Bank Bridge India.\n\n" +
+  "Bank: " + destination.bankName + "\n" +
+  "Loan type: " + destination.loanType + "\n" +
+  "Destination: " + destinationType + "\n\n" +
   "Your details have not been submitted to the bank by Bank Bridge India. " +
-  "Complete the application directly on the bank's official website.\\n\\n" +
+  "Complete the application directly on the bank's official website.\n\n" +
   "Continue?";
 
 if (!window.confirm(confirmation)) return;
