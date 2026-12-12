@@ -78,3 +78,9 @@ Once that provider is available, implement its server-to-server flow in a Supaba
 - [ ] No Twilio Auth Token or Supabase service-role key is present in GitHub or browser code.
 
 Until the external steps and live tests above are complete, describe this as an integrated prototype/backend implementation, not a fully production-ready banking or Aadhaar verification service.
+
+## 6. Official bank loan application redirect
+
+The eligibility result now includes **Apply Now — Open Official Bank Application**. It opens the previously selected bank's official loan page when a verified direct link exists. If the user did not select a bank, the current lowest indicative-rate bank is used. Where no product-specific application URL has been verified, the bank's official website is opened as a fallback. The applicant completes KYC and submits the real application on the bank's website, not on Bank Bridge India. No applicant personal data is appended to the redirect URL.
+
+See [BANK_APPLICATION_REDIRECTS.md](BANK_APPLICATION_REDIRECTS.md) for the configured official links and fallback rules.
