@@ -90,6 +90,6 @@ Do not enable Aadhaar entry or OTP handling merely by setting an environment var
 
 ## Official bank loan redirects
 
-The website confirms the selected bank and loan type before navigating to the bank's HTTPS website. Category-specific destinations are configured only where an official product page is known. Otherwise, the website uses the bank's official loans landing page where configured, or the bank's existing official website URL as a conservative fallback.
+The website confirms the selected bank and loan type before navigating to the bank's HTTPS website. Category-specific destinations are configured only where an official product page is known. Otherwise, it uses a verified official loans landing page. If no verified loans page is configured (currently the RRB directory entries), the redirect is blocked rather than sending the customer to an unverified destination.
 
 Bank Bridge India does not submit loan applications to banks, receive bank application credentials, or represent a redirect as a submitted application. Bank destination URLs must be periodically rechecked against the bank's official website before production use.
