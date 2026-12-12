@@ -1083,19 +1083,15 @@ CALCULATE REPAYMENT
 
 
 <!-- =====================================================
-AADHAAR DEMO VERIFICATION
+AADHAAR VERIFICATION — AUTHORISED PROVIDER REQUIRED
 ===================================================== -->
 
 <section id="aadhaar" class="page">
 
 <div class="wrap">
 
-<button
-class="gray"
-onclick="go('result')">
-
+<button class="gray" onclick="go('result')">
 ← Back
-
 </button>
 
 <h1 class="center">
@@ -1103,147 +1099,60 @@ onclick="go('result')">
 </h1>
 
 <p class="sub">
-Complete the verification step before opening the loan application.
+Aadhaar verification can be performed only through an authorised UIDAI channel or approved service provider.
 </p>
 
-
-<div class="warning">
-
-<b>⚠ DEMO MODEL</b>
-
+<div class="warning" role="status">
+<b>⚠ Aadhaar integration is not active</b>
 <br><br>
-
-This Aadhaar/OTP screen is only a prototype
-for demonstrating the loan application workflow.
-It does <b>not</b> connect to UIDAI and does not
-perform real Aadhaar authentication.
-
-Do not enter a real Aadhaar number or real OTP
-while demonstrating this prototype.
-
+Bank Bridge India is not currently connected to UIDAI or an authorised Aadhaar verification provider. No Aadhaar verification will be attempted and no verification success will be displayed.
+<br><br>
+Do not enter your real Aadhaar number on this page. You can continue to the selected bank; the bank will complete its own KYC process.
 </div>
 
 <br>
-
 
 <div class="box otp-box">
 
-<h2>
-Step 1 — Aadhaar Details
-</h2>
-
+<h2>Step 1 — Aadhaar details</h2>
 
 <div class="fg">
-
-<label>
-Aadhaar Number
-</label>
-
+<label for="aadhaarNumber">Aadhaar Number</label>
 <input
 id="aadhaarNumber"
-type="text"
-maxlength="12"
+type="password"
 inputmode="numeric"
-placeholder="Enter 12-digit demo Aadhaar number">
-
+maxlength="12"
+autocomplete="off"
+placeholder="Enabled after authorised provider activation"
+disabled
+aria-describedby="aadhaarHelp">
+<p id="aadhaarHelp" class="small">
+This field is intentionally disabled until a verified provider integration is approved and configured. Bank Bridge India does not collect or store Aadhaar numbers, OTPs or biometric data.
+</p>
 </div>
-
 
 <div class="fg">
-
-<label>
-Mobile Number
-</label>
-
-<input
-id="verifyMobile"
-type="text"
-maxlength="10"
-inputmode="numeric"
-placeholder="Enter 10-digit mobile number">
-
+<label for="aadhaarConsent">Verification consent</label>
+<input id="aadhaarConsent" type="checkbox" style="width:auto" disabled>
+<span class="small">Consent will be requested only when an authorised verification service is available. No Aadhaar data is being processed now.</span>
 </div>
 
-
-<button
-class="orange wide"
-onclick="sendDemoOTP()">
-
-SEND OTP
-
+<button class="orange wide" type="button" disabled>
+AADHAAR VERIFICATION UNAVAILABLE
 </button>
 
-
-<div
-id="otpStatus"
-class="verify-status">
-</div>
-
-<br>
-
-
-<div
-id="otpArea"
-class="hidden">
-
-<h2>
-Step 2 — Enter OTP
-</h2>
-
-<p class="small">
-For this prototype, the demonstration OTP is:
-<b>123456</b>
-</p>
-
-<input
-id="otp"
-class="otp-input"
-type="text"
-maxlength="6"
-inputmode="numeric"
-placeholder="••••••">
-
+<div class="notice" style="margin-top:16px">
+<b>What happens next?</b>
 <br><br>
-
-<button
-class="green wide"
-onclick="verifyDemoOTP()">
-
-VERIFY OTP
-
-</button>
-
-</div>
-
-
-<div
-id="verifiedArea"
-class="hidden">
-
-<br>
-
-<div class="success">
-
-<b>✅ Verification Successful</b>
-
-<br><br>
-
-Your demonstration applicant verification
-is complete.
-
+Continue to your selected bank's official website. If the bank requires Aadhaar-based KYC or OTP authentication, complete it only on the bank's or authorised provider's secure page.
 </div>
 
 <br>
 
-<button
-class="orange wide"
-onclick="continueToApplication()">
-
-CONTINUE TO LOAN APPLICATION
-
+<button class="green wide" type="button" onclick="continueToApplication()">
+CONTINUE TO BANK APPLICATION
 </button>
-
-</div>
 
 </div>
 
@@ -3397,8 +3306,7 @@ let selectedLoan="";
 
 let eligibilityScore=0;
 
-let demoOtpSent=false;
-let demoVerified=false;
+let aadhaarProviderAvailable=false;
 
 
 /* =====================================================
@@ -3686,7 +3594,115 @@ url,
 
 
 /* =====================================================
+OFFICIAL BANK LOAN DESTINATIONS
+Only known official bank domains are used. If a category
+URL is not configured, use that bank's existing official
+website URL as the safe fallback.
+===================================================== */
+
+const officialLoanDestinations = {
+  "State Bank of India": {
+    loans: "https://sbi.bank.in/web/personal-banking/loans",
+    categories: {
+      Personal: "https://sbi.bank.in/web/personal-banking/loans/personal-loans"
+    }
+  },
+  "Bank of Baroda": {
+    loans: "https://bankofbaroda.bank.in/loans",
+    categories: {
+      Personal: "https://bankofbaroda.bank.in/loans/personal-loan"
+    }
+  },
+  "HDFC Bank": {
+    loans: "https://www.hdfc.bank.in/",
+    categories: {
+      Personal: "https://www.hdfc.bank.in/personal-loan"
+    }
+  },
+  "ICICI Bank": {
+    loans: "https://www.icici.bank.in/personal-banking/loans",
+    categories: {
+      Personal: "https://www.icici.bank.in/personal-banking/loans/personal-loan",
+      Education: "https://www.icici.bank.in/personal-banking/loans/education-loan"
+    }
+  },
+  "Axis Bank": {
+    loans: "https://www.axis.bank.in/",
+    categories: {
+      Personal: "https://www.axis.bank.in/loans/personal-loan"
+    }
+  }
+};
+
+function getOfficialLoanDestination(){
+  if (!selectedBank || !selectedBank[0] || !selectedBank[2]) {
+    throw new Error("Please select a bank before continuing.");
+  }
+
+  const bankName = selectedBank[0];
+  const officialHome = selectedBank[2];
+  const config = officialLoanDestinations[bankName] || {};
+  const destination = (config.categories && config.categories[selectedLoan]) || config.loans || officialHome;
+
+  let parsed;
+  try {
+    parsed = new URL(destination);
+  } catch (_) {
+    throw new Error("The official bank destination is not configured correctly.");
+  }
+
+  if (parsed.protocol !== "https:") {
+    throw new Error("The bank destination must use HTTPS.");
+  }
+
+  const officialHost = new URL(officialHome).hostname.toLowerCase();
+  const destinationHost = parsed.hostname.toLowerCase();
+  if (destinationHost !== officialHost && !destinationHost.endsWith("." + officialHost)) {
+    throw new Error("The destination does not match the selected bank's official domain.");
+  }
+
+  return {
+    bankName,
+    loanType: selectedLoan,
+    url: parsed.href,
+    isCategorySpecific: Boolean(config.categories && config.categories[selectedLoan]),
+    isLoansLanding: Boolean(config.loans && !(config.categories && config.categories[selectedLoan]))
+  };
+}
+
+function confirmAndOpenOfficialLoan(){
+  let destination;
+  try {
+    destination = getOfficialLoanDestination();
+  } catch (error) {
+    alert(error.message || "The official bank link is unavailable.");
+    return;
+  }
+
+  const destinationType = destination.isCategorySpecific
+    ? destination.loanType + " loan application page"
+    : destination.isLoansLanding
+      ? "official loans page"
+      : "official bank website";
+
+  const message =
+    "You are leaving Bank Bridge India.\\n\\n" +
+    "Bank: " + destination.bankName + "\\n" +
+    "Loan type: " + destination.loanType + "\\n" +
+    "Destination: " + destinationType + "\\n\\n" +
+    "Your application will be completed directly on the bank's website. " +
+    "Bank Bridge India will not submit or track the application.\\n\\n" +
+    "Continue to the official bank website?";
+
+  if (!window.confirm(message)) return;
+
+  window.location.assign(destination.url);
+}
+
+
+/* =====================================================
 NET BANKING
+===================================================== */
 ===================================================== */
 
 function openNetBanking(){
@@ -4368,174 +4384,21 @@ go("result");
 
 
 /* =====================================================
-AADHAAR DEMO VERIFICATION
+AADHAAR VERIFICATION — SAFE UNAVAILABLE STATE
 ===================================================== */
 
 function openAadhaarVerification(){
-
-demoOtpSent=false;
-demoVerified=false;
-
-document.getElementById("aadhaarNumber").value="";
-document.getElementById("verifyMobile").value="";
-document.getElementById("otp").value="";
-
-document.getElementById("otpArea")
-.classList
-.add("hidden");
-
-document.getElementById("verifiedArea")
-.classList
-.add("hidden");
-
-document.getElementById("otpStatus").style.display="none";
-
-go("aadhaar");
-
+  const aadhaarField = document.getElementById("aadhaarNumber");
+  const consent = document.getElementById("aadhaarConsent");
+  if (aadhaarField) aadhaarField.value = "";
+  if (consent) consent.checked = false;
+  go("aadhaar");
 }
-
-
-function sendDemoOTP(){
-
-const aadhaar=
-document.getElementById("aadhaarNumber")
-.value
-.trim();
-
-const mobile=
-document.getElementById("verifyMobile")
-.value
-.trim();
-
-
-if(!/^\d{12}$/.test(aadhaar)){
-
-alert(
-"Enter a 12-digit DEMO Aadhaar number."
-);
-
-return;
-
-}
-
-
-if(!/^\d{10}$/.test(mobile)){
-
-alert(
-"Enter a valid 10-digit DEMO mobile number."
-);
-
-return;
-
-}
-
-
-demoOtpSent=true;
-
-const status=
-document.getElementById("otpStatus");
-
-status.style.display="block";
-
-status.className=
-"verify-status verified";
-
-status.innerHTML=`
-
-<b>📱 Demo OTP Sent</b>
-
-<br><br>
-
-A demonstration OTP has been generated.
-
-<br><br>
-
-<b>Demo OTP: 123456</b>
-
-`;
-
-document.getElementById("otpArea")
-.classList
-.remove("hidden");
-
-}
-
-
-function verifyDemoOTP(){
-
-if(!demoOtpSent){
-
-alert(
-"Please request the OTP first."
-);
-
-return;
-
-}
-
-const otp=
-document.getElementById("otp")
-.value
-.trim();
-
-
-if(otp!=="123456"){
-
-const status=
-document.getElementById("otpStatus");
-
-status.style.display="block";
-
-status.className=
-"verify-status failed";
-
-status.innerHTML=
-"❌ Incorrect demo OTP. Use 123456.";
-
-return;
-
-}
-
-
-demoVerified=true;
-
-document.getElementById("otpArea")
-.classList
-.add("hidden");
-
-document.getElementById("verifiedArea")
-.classList
-.remove("hidden");
-
-
-const status=
-document.getElementById("otpStatus");
-
-status.style.display="block";
-
-status.className=
-"verify-status verified";
-
-status.innerHTML=
-"✅ Demo Aadhaar and OTP verification completed successfully.";
-
-}
-
 
 function continueToApplication(){
-
-if(!demoVerified){
-
-alert(
-"Please complete the verification first."
-);
-
-return;
-
-}
-
-openApplication();
-
+  // Aadhaar verification is not a prerequisite on this platform.
+  // The selected bank completes its own KYC through its official channel.
+  openApplication();
 }
 
 
@@ -4544,18 +4407,6 @@ APPLICATION
 ===================================================== */
 
 function openApplication(){
-
-if(!demoVerified){
-
-alert(
-"Please complete the verification first."
-);
-
-go("aadhaar");
-
-return;
-
-}
 
 const preferred=
 lowest();
@@ -4700,25 +4551,34 @@ return;
 }
 
 
-const reference=
-"BBI-"+
-Date.now()
-.toString()
-.slice(-8);
+let destination;
+try {
+  destination = getOfficialLoanDestination();
+} catch (error) {
+  alert(error.message || "The official bank link is unavailable.");
+  return;
+}
 
+const destinationType = destination.isCategorySpecific
+  ? destination.loanType + " loan application page"
+  : destination.isLoansLanding
+    ? "official loans page"
+    : "official bank website";
 
-document.getElementById("thanksText").textContent=
+const confirmation =
+  "You are leaving Bank Bridge India.\\n\\n" +
+  "Bank: " + destination.bankName + "\\n" +
+  "Loan type: " + destination.loanType + "\\n" +
+  "Destination: " + destinationType + "\\n\\n" +
+  "Your details have not been submitted to the bank by Bank Bridge India. " +
+  "Complete the application directly on the bank's official website.\\n\\n" +
+  "Continue?";
 
-"Thank you, "+
-name+
-". Your Bank Bridge India demonstration loan application has been received. Application Reference: "+
-reference+
-". The entered date of birth was "+
-formatInputDate(dob)+
-". Final loan approval must be completed directly with the selected bank.";
+if (!window.confirm(confirmation)) return;
 
-
-go("thankyou");
+// Do not create a local 'application received' reference.
+// The bank's own website is responsible for receiving the application.
+window.location.assign(destination.url);
 
 }
 
