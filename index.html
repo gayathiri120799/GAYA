@@ -4301,8 +4301,19 @@ try{
   document.getElementById("otpArea").classList.remove("hidden");
 }catch(error){
   demoOtpSent=false;
+  verifiedPhoneE164="";
+  document.getElementById("otpArea").classList.add("hidden");
   status.className="verify-status failed";
-  status.textContent="Could not send OTP: "+(error.message||"Check Supabase Phone Auth and SMS provider settings.");
+  const rawMessage=String(error?.message||"");
+  const providerCode=String(error?.code||"");
+  if(rawMessage.includes("572006") || rawMessage.toLowerCase().includes("invalid template name")){
+    status.textContent="Twilio trial template error (572006). Your Supabase Phone provider is likely using Programmable Messaging with a custom SMS template. In Supabase Dashboard → Authentication → Providers → Phone, change the provider to Twilio Verify, paste your Twilio Verify Service SID (starts with VA), save, and retry. Twilio Verify trial uses its default/predefined verification template; custom message templates are not available on trial accounts. Also verify your destination phone number in Twilio Console.";
+  }else if(rawMessage.toLowerCase().includes("verify isn't available for this trial account") || rawMessage.includes("575001")){
+    status.textContent="Twilio Verify is not enabled for this trial account/service. Open Twilio Console → Verify → Try it out, confirm your Verify Service is active, and check that your destination number is verified in the trial account.";
+  }else{
+    status.textContent="Could not send OTP"+(providerCode?" ("+providerCode+")":"")+": "+(rawMessage||"Check Supabase Phone Auth, the selected Twilio provider, Verify Service SID and trial recipient verification.");
+  }
+  console.error("Bank Bridge India OTP request failed:",error);
 }
 
 }
