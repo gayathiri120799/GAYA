@@ -145,3 +145,34 @@ def metadata():
         "application_notice": "Submitting an enquiry does not mean a bank has received or approved a loan application.",
         "sensitive_data_notice": "Do not submit Aadhaar numbers, OTPs, passwords, card PINs or net-banking credentials.",
     }
+
+
+@app.get("/api/v1/identity/aadhaar/status", tags=["Identity"])
+def aadhaar_verification_status():
+    """Report whether an authorised Aadhaar provider is configured.
+
+    This starter deliberately does not accept Aadhaar numbers or OTPs.
+    Enable a real verification flow only after provider approval,
+    contractual onboarding, security review and a provider-specific adapter.
+    """
+    return {
+        "available": False,
+        "status": "not_configured",
+        "provider": None,
+        "message": (
+            "Aadhaar verification is not enabled. "
+            "No Aadhaar number, OTP or biometric data is collected."
+        ),
+    }
+
+
+@app.post("/api/v1/identity/aadhaar/verify", tags=["Identity"])
+def aadhaar_verification_unavailable():
+    """Fail closed until an authorised provider adapter is implemented."""
+    raise HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail=(
+            "Aadhaar verification is not configured. "
+            "Use the selected bank's official KYC process."
+        ),
+    )
