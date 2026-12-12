@@ -1055,14 +1055,17 @@ Ready to Apply?
 </h2>
 
 <p>
-Verify your applicant details before submitting the loan application.
+Continue to the bank's own secure application website. The bank handles its own KYC, application submission and final decision.
 </p>
 
-<button
-onclick="openAadhaarVerification()">
+<button class="green wide" type="button" onclick="openOfficialLoanApplication()">
+APPLY NOW — OPEN OFFICIAL BANK APPLICATION
+</button>
 
-🔐 VERIFY & APPLY
+<br><br>
 
+<button class="gray wide" type="button" onclick="openAadhaarVerification()">
+OPTIONAL: VERIFY MOBILE WITH BANK BRIDGE INDIA
 </button>
 
 </div>
@@ -3570,6 +3573,80 @@ url,
 
 }
 
+/* =====================================================
+OFFICIAL LOAN APPLICATION REDIRECT
+===================================================== */
+
+// Direct links are used only where an official bank application page is known.
+// Otherwise, the selected bank's own official website is opened as a safe fallback.
+const officialLoanApplicationLinks = {
+  "State Bank of India": {
+    Personal: "https://sbi.bank.in/web/personal-banking/loans/personal-loans"
+  },
+  "HDFC Bank": {
+    Personal: "https://applyonline.hdfcbank.com/personal-loans.html"
+  },
+  "Axis Bank": {
+    Personal: "https://www.axis.bank.in/loans/personal-loan"
+  },
+  "ICICI Bank": {
+    Personal: "https://www.icici.bank.in/personal-banking/loans/personal-loan/application-process"
+  },
+  "Union Bank of India": {
+    default: "https://www.unionbankofindia.bank.in/en/listing/online-loan-application"
+  },
+  "Canara Bank": {
+    default: "https://canarites.canarabank.bank.in/PrefilledAppRetail/LoginPage.aspx"
+  },
+  "Central Bank of India": {
+    default: "https://centralbank.bank.in/en/Apply_Online"
+  },
+  "Indian Overseas Bank": {
+    default: "https://www.iob.in/Apply-Online"
+  },
+  "Indian Bank": {
+    default: "https://apps.indianbank.in/ibapps/"
+  }
+};
+
+function getApplicationBank(){
+  if(selectedBank && selectedBank[0]) return selectedBank;
+  return lowest().bank;
+}
+
+function openOfficialLoanApplication(){
+  const bank = getApplicationBank();
+  if(!bank || !bank[0]){
+    alert("Please select a bank before applying.");
+    return;
+  }
+
+  const bankName = bank[0];
+  const loanType = selectedLoan || "Loan";
+  const bankLinks = officialLoanApplicationLinks[bankName] || {};
+  const directUrl = bankLinks[loanType] || bankLinks.default || "";
+  const isDirectLoanLink = Boolean(directUrl);
+  const destination = directUrl || bank[2];
+
+  if(!destination || !/^https:\/\//i.test(destination)){
+    alert("A verified official HTTPS website is not configured for this bank yet.");
+    return;
+  }
+
+  const opened = window.open(destination, "_blank", "noopener,noreferrer");
+  if(!opened){
+    alert("Your browser blocked the new tab. Allow pop-ups for Bank Bridge India and tap Apply Now again.");
+    return;
+  }
+
+  const note = document.getElementById("resultMsg");
+  if(note){
+    note.textContent = isDirectLoanLink
+      ? "Opening " + bankName + "'s official " + loanType.toLowerCase() + " loan application page. The bank handles KYC, submission and approval."
+      : "Opening " + bankName + "'s official website. Select the " + loanType.toLowerCase() + " loan section and continue on the bank's website.";
+  }
+}
+
 
 /* =====================================================
 NET BANKING
@@ -4203,12 +4280,13 @@ selectedLoan+
 " Loan";
 
 
+const applicationBank=getApplicationBank();
 document.getElementById("rBank").textContent=
-preferred.bank[0];
+applicationBank[0];
 
 
 document.getElementById("rRate").textContent=
-preferred.rate.toFixed(2)+
+rateFor(applicationBank).toFixed(2)+
 "%";
 
 
@@ -4362,17 +4440,8 @@ try{
 
 
 function continueToApplication(){
-
-if(!demoVerified){
-  alert("Please complete mobile OTP verification first.");
-  return;
-}
-if(!aadhaarVerified){
-  alert("Aadhaar verification is not yet available. Bank Bridge India must first connect an authorised UIDAI AUA/Sub-AUA provider.");
-  return;
-}
-openApplication();
-
+  // Bank Bridge phone OTP is separate from the lender's own KYC.
+  openOfficialLoanApplication();
 }
 
 // Aadhaar verification is fail-closed until an authorised provider is onboarded.
@@ -4397,204 +4466,13 @@ APPLICATION
 ===================================================== */
 
 function openApplication(){
-
-if(!demoVerified){
-
-alert(
-"Please complete the verification first."
-);
-
-go("aadhaar");
-
-return;
-
+  openOfficialLoanApplication();
 }
-
-const preferred=
-lowest();
-
-
-document.getElementById("appSummary").innerHTML=`
-
-<h2>
-Application Summary
-</h2>
-
-<b>
-Loan:
-</b>
-
-${selectedLoan} Loan
-
-<br><br>
-
-<b>
-Preferred Bank:
-</b>
-
-${preferred.bank[0]}
-
-<br><br>
-
-<b>
-Lowest Displayed Rate:
-</b>
-
-${preferred.rate.toFixed(2)}%
-
-<br><br>
-
-<b>
-Location:
-</b>
-
-${currentDistrict},
-${currentState}
-
-<br><br>
-
-<b>
-Maximum Displayed Amount:
-</b>
-
-${money(
-loanInfo[selectedLoan].max
-)}
-
-`;
-
-
-document.getElementById("purpose").innerHTML=
-
-loanInfo[selectedLoan]
-.purpose
-.map(item=>
-`<option>${item}</option>`
-)
-.join("");
-
-
-go("application");
-
-}
-
-
-/* =====================================================
-SUBMIT APPLICATION
-===================================================== */
 
 async function submitApplication(){
-
-if(!demoVerified){
-  alert("Verify your mobile number with SMS OTP before submitting.");
-  go("aadhaar");
+  // Personal and KYC details must be entered only on the bank's official portal.
+  openOfficialLoanApplication();
   return;
-}
-if(!aadhaarVerified){
-  alert("Aadhaar verification through an authorised UIDAI provider is required before submission. It is currently pending provider onboarding.");
-  go("aadhaar");
-  return;
-}
-
-const name=document.getElementById("name").value.trim();
-const mobile=document.getElementById("mobile").value.trim();
-const email=document.getElementById("email").value.trim();
-const dob=document.getElementById("dob").value;
-const amount=Number(document.getElementById("appAmount").value);
-const address=document.getElementById("address").value.trim();
-const agreement=document.getElementById("agree").checked;
-const occupation=document.getElementById("occupation").value;
-const tenureLabel=document.getElementById("appTenure").value;
-const tenureMonths=parseInt(tenureLabel,10)*12;
-const purpose=document.getElementById("purpose").value;
-
-if(!name||!/^\d{10}$/.test(mobile)||!email||!dob||!amount||!address||!agreement){
-  alert("Please complete all required fields.");
-  return;
-}
-if(mobile!==verifiedApplicantPhone){
-  alert("The application mobile number must match the verified mobile number.");
-  return;
-}
-
-// Loan applicants must be at least 18. This is a prototype gate, not a bank eligibility decision.
-const birthDate=new Date(dob+"T00:00:00");
-const today=new Date();
-let age=today.getFullYear()-birthDate.getFullYear();
-const birthdayPassed=(today.getMonth()>birthDate.getMonth())||
-  (today.getMonth()===birthDate.getMonth()&&today.getDate()>=birthDate.getDate());
-if(!birthdayPassed) age--;
-if(Number.isNaN(birthDate.getTime())||age<18){
-  alert("Applicants must be at least 18 years old to submit a loan application.");
-  return;
-}
-if(amount>loanInfo[selectedLoan].max){
-  alert("Requested amount exceeds the displayed maximum.");
-  return;
-}
-
-const preferred=lowest();
-let catalogueBank=null;
-const {data:matchedBank,error:bankLookupError}=await supabaseClient
-  .from("banks")
-  .select("id,name")
-  .eq("name",preferred.bank[0])
-  .eq("active",true)
-  .maybeSingle();
-if(bankLookupError) throw bankLookupError;
-catalogueBank=matchedBank;
-const payload={
-  bank_id:catalogueBank?.id || null,
-  applicant_name:name,
-  mobile,
-  email,
-  date_of_birth:dob,
-  occupation,
-  loan_amount:amount,
-  tenure_months:tenureMonths,
-  loan_purpose:selectedLoan+" loan: "+purpose,
-  address,
-  consent_given:true,
-  selected_bank_name:preferred.bank[0],
-  loan_type:selectedLoan,
-  state:currentState,
-  district:currentDistrict
-};
-
-const submitButton=document.querySelector('#application button[onclick="submitApplication()"]');
-submitButton.disabled=true;
-submitButton.textContent="SUBMITTING SECURELY...";
-
-try{
-  const {data,error}=await supabaseClient.functions.invoke("submit-loan-application",{body:payload});
-  if(error) throw error;
-  if(data && data.error) throw new Error(data.error);
-
-  const reference=data?.application?.id || "Saved";
-  const redirectUrl=data?.redirect_url;
-  document.getElementById("thanksText").textContent=
-    "Thank you, "+name+". Your application has been securely saved in Bank Bridge India. Application reference: "+reference+". The selected bank is "+(data?.selected_bank_name||preferred.bank[0])+". This is not a loan approval. Complete the bank's official application and verification process.";
-  if(redirectUrl && /^https:\/\//i.test(redirectUrl)){
-    const continueLink=document.createElement("a");
-    continueLink.href=redirectUrl;
-    continueLink.target="_blank";
-    continueLink.rel="noopener noreferrer";
-    continueLink.textContent="Continue to the selected bank's official application";
-    continueLink.className="primary";
-    continueLink.style.cssText="display:inline-block;padding:12px 18px;border-radius:7px;color:white;text-decoration:none;margin-top:12px";
-    const thanks=document.getElementById("thanksText");
-    thanks.appendChild(document.createElement("br"));
-    thanks.appendChild(continueLink);
-  }
-  go("thankyou");
-}catch(error){
-  console.error("Bank Bridge India application submission failed:",error);
-  alert("Application was not saved. "+(error.message||"Check that the database migration and Edge Function are deployed, and mobile OTP is enabled in Supabase."));
-}finally{
-  submitButton.disabled=false;
-  submitButton.textContent="SUBMIT LOAN APPLICATION";
-}
-
 }
 
 
