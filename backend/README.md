@@ -75,3 +75,21 @@ This is a well-structured development backend, **not a certified banking or lend
 - Loan enquiry submission here is not a bank submission, sanction, eligibility guarantee or approval.
 
 Never collect/store Aadhaar numbers, OTPs, net-banking passwords, card PINs or banking credentials in this application. This initial schema intentionally does not store date of birth or full residential address.
+
+
+## Aadhaar integration status (fail-closed)
+
+The website includes an Aadhaar verification entry point, but it remains unavailable until Bank Bridge India has completed the required UIDAI/authorised-provider onboarding and a provider-specific integration has been implemented and security-reviewed.
+
+- `GET /api/v1/identity/aadhaar/status` reports `available: false` and `status: not_configured`.
+- `POST /api/v1/identity/aadhaar/verify` returns HTTP 503 until an authorised provider adapter is implemented.
+- These endpoints do not accept or store Aadhaar numbers, OTPs or biometrics.
+- The frontend does not send Aadhaar data to this backend. The customer can continue to the selected bank, where the bank handles its own KYC.
+
+Do not enable Aadhaar entry or OTP handling merely by setting an environment variable. Implement and review the specific authorised provider protocol first.
+
+## Official bank loan redirects
+
+The website confirms the selected bank and loan type before navigating to the bank's HTTPS website. Category-specific destinations are configured only where an official product page is known. Otherwise, the website uses the bank's official loans landing page where configured, or the bank's existing official website URL as a conservative fallback.
+
+Bank Bridge India does not submit loan applications to banks, receive bank application credentials, or represent a redirect as a submitted application. Bank destination URLs must be periodically rechecked against the bank's official website before production use.
