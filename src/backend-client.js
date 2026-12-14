@@ -65,13 +65,3 @@ export async function submitLoanApplication(application) {
   if (error) throw error;
   return data;
 }
-
-// Aadhaar verification deliberately remains unavailable in this prototype.
-// Connect this only to a contracted, authorized UIDAI ecosystem provider.
-export function getAadhaarIntegrationStatus() {
-  return {
-    enabled: false,
-    status: "demo_only",
-    message: "No UIDAI connection is configured. Do not enter a real Aadhaar number or OTP.",
-  };
-}
