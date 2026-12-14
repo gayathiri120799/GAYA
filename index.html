@@ -4145,11 +4145,11 @@ async function requestAadhaarVerification(){
   const button=document.getElementById("aadhaarVerifyButton");
   aadhaarVerified=false;
 
-  if(!/^\\d{12}$/.test(aadhaar)){
+  if(!/^\d{12}$/.test(aadhaar)){
     alert("Enter a valid 12-digit Aadhaar number.");
     return;
   }
-  if(!/^\\d{10}$/.test(mobile)){
+  if(!/^\d{10}$/.test(mobile)){
     alert("Enter a valid 10-digit Indian mobile number.");
     return;
   }
