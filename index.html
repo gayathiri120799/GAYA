@@ -1099,6 +1099,11 @@ CALCULATE REPAYMENT
     Download your digitally signed Aadhaar Offline XML ZIP from UIDAI. Bank Bridge India checks the UIDAI signature and compares your entered mobile number with the mobile hash in that XML. This is offline document verification, not live UIDAI Aadhaar OTP authentication.
   </div>
   <br>
+  <div class="warning">
+    <b>Service activation pending UIDAI registration</b><br><br>
+    Actual verification will be enabled only after Bank Bridge India's responsible entity obtains UIDAI OVSE registration and the current UIDAI signing certificate is configured on the secure backend. Until then, this page will not display a false Verified result.
+  </div>
+  <br>
   <div class="fg">
     <label for="aadhaarNumberInput">Aadhaar Number</label>
     <input id="aadhaarNumberInput" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Enter 12-digit Aadhaar number">
@@ -4184,6 +4189,8 @@ async function sendAadhaarPhoneOtp(){
   const consent=document.getElementById("aadhaarConsent").checked;
   const file=document.getElementById("aadhaarXmlZip").files[0];
   const shareCode=document.getElementById("aadhaarShareCode").value;
+  const aadhaar=document.getElementById("aadhaarNumberInput").value.trim();
+  if(!/^\d{12}$/.test(aadhaar)){alert("Enter a valid 12-digit Aadhaar number.");return;}
   if(!/^\d{10}$/.test(mobile)){alert("Enter a valid 10-digit Indian mobile number.");return;}
   if(!consent){alert("Please provide consent before verification.");return;}
   if(!file || !file.name.toLowerCase().endsWith(".zip")){alert("Upload the original UIDAI Offline e-KYC ZIP file.");return;}
