@@ -3406,10 +3406,10 @@ function getApplicationBank(){
   return lowest().bank;
 }
 
-function openOfficialLoanApplication(verifiedByTrustedFlow=false){
-  if(!aadhaarVerified || verifiedByTrustedFlow!==true){
+async function openOfficialLoanApplication(verifiedByTrustedFlow=false){
+  if(!verifiedByTrustedFlow || !aadhaarVerified){
     openAadhaarVerification();
-    alert("Aadhaar and mobile verification are required before opening the bank application.");
+    alert("UIDAI Offline XML and mobile verification are required before opening the bank application.");
     return;
   }
   const bank = getApplicationBank();
@@ -3417,30 +3417,43 @@ function openOfficialLoanApplication(verifiedByTrustedFlow=false){
     alert("Please select a bank before applying.");
     return;
   }
-
   const bankName = bank[0];
   const loanType = selectedLoan || "Loan";
   const bankLinks = officialLoanApplicationLinks[bankName] || {};
   const directUrl = bankLinks[loanType] || bankLinks.default || "";
   const isDirectLoanLink = Boolean(directUrl);
   const destination = directUrl || bank[2];
-
   if(!destination || !/^https:\/\//i.test(destination)){
     alert("A verified official HTTPS website is not configured for this bank yet.");
     return;
   }
-
-  const opened = window.open(destination, "_blank", "noopener,noreferrer");
-  if(!opened){
-    alert("Your browser blocked the new tab. Allow pop-ups for Bank Bridge India and tap Apply Now again.");
+  const applicationTab=window.open("about:blank","_blank");
+  if(!applicationTab){
+    alert("Allow pop-ups for Bank Bridge India, then tap Continue again.");
     return;
   }
-
-  const note = document.getElementById("resultMsg");
-  if(note){
-    note.textContent = isDirectLoanLink
-      ? "Opening " + bankName + "'s official " + loanType.toLowerCase() + " loan application page. The bank handles KYC, submission and approval."
-      : "Opening " + bankName + "'s official website. Select the " + loanType.toLowerCase() + " loan section and continue on the bank's website.";
+  try{
+    const {data,error}=await supabaseClient.functions.invoke("verify-aadhaar-offline",{body:{action:"status"}});
+    if(error || data?.verified!==true){
+      applicationTab.close();
+      aadhaarVerified=false;
+      showAadhaarStatus("Your server-side verification is not valid or has expired. Complete UIDAI Offline XML and mobile verification again.");
+      go("aadhaar");
+      return;
+    }
+    applicationTab.opener=null;
+    applicationTab.location.replace(destination);
+    const note=document.getElementById("resultMsg");
+    if(note){
+      note.textContent=isDirectLoanLink
+        ? "Opening "+bankName+"'s official "+loanType.toLowerCase()+" loan application page. The bank handles its own KYC, application submission and approval."
+        : "Opening "+bankName+"'s official website. Select the "+loanType.toLowerCase()+" loan section and continue on the bank's website.";
+    }
+  }catch(error){
+    applicationTab.close();
+    aadhaarVerified=false;
+    showAadhaarStatus("Could not confirm the server-side verification status. The loan application remains locked.");
+    go("aadhaar");
   }
 }
 
@@ -4166,7 +4179,7 @@ async function sendAadhaarPhoneOtp(){
   const consent=document.getElementById("aadhaarConsent").checked;
   const file=document.getElementById("aadhaarXmlZip").files[0];
   const shareCode=document.getElementById("aadhaarShareCode").value;
-  if(!/^\\d{10}$/.test(mobile)){alert("Enter a valid 10-digit Indian mobile number.");return;}
+  if(!/^\d{10}$/.test(mobile)){alert("Enter a valid 10-digit Indian mobile number.");return;}
   if(!consent){alert("Please provide consent before verification.");return;}
   if(!file || !file.name.toLowerCase().endsWith(".zip")){alert("Upload the original UIDAI Offline e-KYC ZIP file.");return;}
   if(file.size>3*1024*1024){alert("The UIDAI ZIP file must be smaller than 3 MB.");return;}
@@ -4195,9 +4208,9 @@ async function verifyOfflineAadhaar(){
   const shareCode=document.getElementById("aadhaarShareCode").value;
   const button=document.getElementById("verifyAadhaarButton");
   aadhaarVerified=false;
-  if(!/^\\d{12}$/.test(aadhaar)){alert("Enter a valid 12-digit Aadhaar number.");return;}
-  if(!/^\\d{10}$/.test(mobile) || aadhaarOtpPhone!==("+91"+mobile)){alert("Send OTP to the same mobile number entered above.");return;}
-  if(!/^\\d{6}$/.test(otp)){alert("Enter the 6-digit mobile OTP.");return;}
+  if(!/^\d{12}$/.test(aadhaar)){alert("Enter a valid 12-digit Aadhaar number.");return;}
+  if(!/^\d{10}$/.test(mobile) || aadhaarOtpPhone!==("+91"+mobile)){alert("Send OTP to the same mobile number entered above.");return;}
+  if(!/^\d{6}$/.test(otp)){alert("Enter the 6-digit mobile OTP.");return;}
   if(!file || !shareCode){alert("Upload the UIDAI ZIP and enter its Share Code.");return;}
   button.disabled=true;
   showAadhaarStatus("Verifying mobile OTP...");
@@ -4210,8 +4223,9 @@ async function verifyOfflineAadhaar(){
     showAadhaarStatus("Mobile OTP verified. Checking the UIDAI XML signature and registered mobile hash securely...");
     const form=new FormData();
     form.append("aadhaarNumber",aadhaar);
-    form.append("mobile","+91"+mobile);
+    form.append("mobile",mobile);
     form.append("shareCode",shareCode);
+    form.append("consent","true");
     form.append("xmlZip",file,file.name);
     const {data,error}=await supabaseClient.functions.invoke("verify-aadhaar-offline",{body:form});
     if(error) throw new Error(data?.message || error.message || "Offline XML verification failed.");
@@ -4231,13 +4245,13 @@ async function verifyOfflineAadhaar(){
   }finally{button.disabled=false;}
 }
 
-function continueToApplication(){
+async function continueToApplication(){
   if(!aadhaarVerified){
     alert("Complete successful UIDAI Offline XML and mobile verification before applying.");
     go("aadhaar");
     return;
   }
-  openOfficialLoanApplication(true);
+  await openOfficialLoanApplication(true);
 }
 
 /* =====================================================
