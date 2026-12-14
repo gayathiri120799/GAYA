@@ -1149,6 +1149,11 @@ CALCULATE REPAYMENT
   <div class="success"><b>UIDAI Offline XML and registered mobile verification successful.</b><br><br>You may now continue to the selected bank's official loan application. The bank will conduct its own KYC.</div>
   <button class="green wide" type="button" onclick="continueToApplication()">CONTINUE TO OFFICIAL BANK APPLICATION</button>
 </div>
+<div class="box">
+  <p class="small">If you do not wish to use Aadhaar offline verification, UIDAI rules require a viable alternative. You can continue to the bank's own application and complete the identity checks accepted by that bank.</p>
+  <button class="gray wide" type="button" onclick="continueWithBankKyc()">CONTINUE WITH BANK'S ALTERNATIVE KYC</button>
+</div>
+<br>
 <button class="primary wide" type="button" onclick="go('home')">← BACK TO HOME PAGE</button>
 <p class="small center">Never share your UIDAI OTP or Share Code with anyone. Bank Bridge India does not replace the bank's own KYC process.</p>
 </div>
@@ -4243,6 +4248,18 @@ async function verifyOfflineAadhaar(){
     aadhaarVerified=false;
     showAadhaarStatus(error.message || "Verification failed. No loan application has been unlocked.");
   }finally{button.disabled=false;}
+}
+
+function continueWithBankKyc(){
+  const bank=getApplicationBank();
+  if(!bank || !bank[0]){alert("Please select a bank before applying.");return;}
+  const bankName=bank[0];
+  const loanType=selectedLoan || "Loan";
+  const bankLinks=officialLoanApplicationLinks[bankName] || {};
+  const destination=bankLinks[loanType] || bankLinks.default || bank[2];
+  if(!destination || !/^https:\/\//i.test(destination)){alert("The official bank application link is not configured.");return;}
+  const opened=window.open(destination,"_blank","noopener,noreferrer");
+  if(!opened) alert("Allow pop-ups for Bank Bridge India and try again.");
 }
 
 async function continueToApplication(){
