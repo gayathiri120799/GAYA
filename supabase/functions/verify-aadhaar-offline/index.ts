@@ -97,7 +97,15 @@ async function verifyUidaiSignature(xml: string, doc: Document): Promise<void> {
   }
 }
 
+async function requireRegisteredOvse() {
+  const registrationId = Deno.env.get("UIDAI_OVSE_REGISTRATION_ID");
+  if (!registrationId || registrationId.trim().length < 4) {
+    throw new Error("UIDAI OVSE registration is not configured. Offline Aadhaar XML verification remains disabled until Bank Bridge India's OVSE registration is approved.");
+  }
+}
+
 async function checkStatus(req: Request) {
+  await requireRegisteredOvse();
   const { user, admin } = await authenticatedUser(req);
   const { data, error } = await admin.from("aadhaar_verifications")
     .select("status,verified_at")
@@ -112,6 +120,7 @@ async function checkStatus(req: Request) {
 }
 
 async function verifyUpload(req: Request) {
+  await requireRegisteredOvse();
   const { user, admin } = await authenticatedUser(req);
   const form = await req.formData();
   const aadhaar = String(form.get("aadhaarNumber") || "").trim();
