@@ -66,18 +66,7 @@ Deno.serve(async (req) => {
 
   // Confirm any selected bank/product is active. URLs are never accepted from the browser.
   const admin = createClient(url, serviceKey, { auth: { persistSession: false } });
-  // Require a server-recorded successful Aadhaar authentication from an authorised
-  // provider. A browser flag or client-supplied verification status is never trusted.
-  const { data: aadhaarVerification, error: aadhaarError } = await admin
-    .from("aadhaar_verifications")
-    .select("status, verified_at")
-    .eq("user_id", user.id)
-    .eq("status", "verified")
-    .not("verified_at", "is", null)
-    .maybeSingle();
-  if (aadhaarError) return reply({ error: "Aadhaar verification status could not be checked. Apply the Aadhaar database migration first." }, 503);
-  if (!aadhaarVerification) return reply({ error: "Successful Aadhaar authentication through an authorised provider is required before loan submission." }, 403);
-
+  // KYC and identity verification are completed directly by the selected bank.
   let bank: { loan_application_url: string | null; name: string } | null = null;
   if (bank_id) {
     const { data, error } = await admin.from("banks").select("id,name,loan_application_url")
