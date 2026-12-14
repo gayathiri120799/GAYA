@@ -40,7 +40,7 @@ The function uses Supabase-provided environment values. Do not place the service
 
 ## 4. Bank KYC and loan application
 
-Bank Bridge India does not collect Aadhaar details and does not perform identity verification. When the applicant selects Apply for Loan, the site opens the selected bank's official loan application website. The applicant completes all KYC, identity checks, document uploads and final application submission on that bank's website. The bank controls its own eligibility, KYC and approval process.
+When the applicant selects Apply for Loan, the site opens the selected bank's official loan application website. The applicant completes all KYC, identity checks, document uploads and final application submission on that bank's website. The bank controls its own eligibility, KYC and approval process.
 
 The site's phone OTP confirms access to the applicant's mobile account; it is not bank KYC and is not represented as identity verification.
 
@@ -52,7 +52,6 @@ The site's phone OTP confirms access to the applicant's mobile account; it is no
 - [ ] Loan submission validates the signed-in phone, applicant details, age and consent.
 - [ ] Apply Loan opens the selected bank's official application page.
 - [ ] The applicant completes KYC and submits the actual application directly on the bank's website.
-- [ ] No Aadhaar entry, Aadhaar OTP, Aadhaar upload, UIDAI verification, or Aadhaar backend code remains in the project.
 
 This is a loan-discovery and bank-redirect prototype, not a bank-operated loan approval or KYC service.
 
