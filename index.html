@@ -1058,9 +1058,10 @@ Ready to Apply?
 Continue to the bank's own secure application website. The bank handles its own KYC, application submission and final decision.
 </p>
 
-<button class="green wide" type="button" onclick="openOfficialLoanApplication()">
-APPLY NOW — OPEN OFFICIAL BANK APPLICATION
+<button class="green wide" type="button" onclick="openAadhaarVerification()">
+VERIFY IDENTITY TO APPLY
 </button>
+<p class="small">Aadhaar and mobile verification are required before the official bank application can be opened.</p>
 
 <br><br>
 
@@ -1085,83 +1086,53 @@ CALCULATE REPAYMENT
 </section>
 
 
-<!-- AADHAAR PAPERLESS OFFLINE e-KYC + PHONE VERIFICATION -->
+<!-- AADHAAR AND MOBILE VERIFICATION -->
 <section id="aadhaar" class="page">
 <div class="wrap">
-<button class="gray" onclick="go('result')">← Back to Eligibility Result</button>
-<h1 class="center">🔐 Aadhaar & Mobile Verification</h1>
-<p class="sub">Complete each step in order. Your Aadhaar document is checked using the UIDAI Paperless Offline e-KYC method.</p>
+<button class="gray" type="button" onclick="go('result')">← Back to Eligibility Result</button>
+<h1 class="center">Verify Aadhaar & Mobile</h1>
+<p class="sub">Official identity verification is required before continuing to the selected bank's loan application.</p>
 
 <div class="box">
-<h2>Step 1 — Enter Mobile Number</h2>
-<div class="fg">
-<label for="verifyMobile">Mobile number</label>
-<input id="verifyMobile" type="tel" maxlength="10" inputmode="numeric" autocomplete="tel-national" placeholder="Enter 10-digit mobile number">
-</div>
-<div class="notice">Use the mobile number that you want to verify. The backend will compare it with the mobile hash in your UIDAI Offline XML, where available. A separate SMS OTP will verify access to this number.</div>
+  <div class="notice">
+    <b>Important</b><br><br>
+    Entering an Aadhaar number and a mobile number on this page does not itself verify either detail. Bank Bridge India will show Verified only after an authorised UIDAI authentication provider returns a successful result.
+  </div>
+  <br>
+  <div class="fg">
+    <label for="aadhaarNumberInput">Aadhaar Number</label>
+    <input id="aadhaarNumberInput" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Enter 12-digit Aadhaar number">
+  </div>
+  <div class="fg">
+    <label for="verifyMobile">Mobile Number</label>
+    <input id="verifyMobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="Enter 10-digit mobile number">
+  </div>
+  <div class="fg">
+    <label style="display:flex;align-items:flex-start;gap:9px;font-weight:400;color:#333">
+      <input id="aadhaarConsent" type="checkbox" style="width:auto;margin-top:3px">
+      <span>I consent to use my Aadhaar details only for the identity verification described here. I understand that an alternative identity-verification method must be available.</span>
+    </label>
+  </div>
+  <button id="aadhaarVerifyButton" class="green wide" type="button" onclick="requestAadhaarVerification()">VERIFY AADHAAR & MOBILE</button>
+  <div id="aadhaarStatus" class="verify-status" role="status" aria-live="polite"></div>
 </div>
 
 <br>
-
 <div class="box">
-<h2>Step 2 — Download Aadhaar Offline XML</h2>
-<p>Download your digitally signed Aadhaar Paperless Offline e-KYC ZIP from the official UIDAI portal. Create and remember the Share Code during download.</p>
-<a href="https://myaadhaar.uidai.gov.in/offline-ekyc" target="_blank" rel="noopener noreferrer">
-<button class="orange wide" type="button">OPEN OFFICIAL UIDAI PORTAL ↗</button>
-</a>
+  <h2>Official UIDAI service</h2>
+  <p>Use UIDAI's official portal for Aadhaar services. The public Verify Aadhaar facility may require you to complete UIDAI's own security check. It does not provide Bank Bridge India with an automatic verification response.</p>
+  <a href="https://myaadhaar.uidai.gov.in/" target="_blank" rel="noopener noreferrer">
+    <button class="orange wide" type="button">OPEN OFFICIAL UIDAI PORTAL ↗</button>
+  </a>
 </div>
 
 <br>
-
-<div class="box">
-<h2>Step 3 — Upload UIDAI XML ZIP</h2>
-<div class="fg">
-<label for="aadhaarXmlZip">Aadhaar Offline XML ZIP file</label>
-<input id="aadhaarXmlZip" type="file" accept=".zip,application/zip">
-</div>
-<div class="fg">
-<label for="aadhaarShareCode">XML Share Code</label>
-<input id="aadhaarShareCode" type="password" autocomplete="off" placeholder="Enter the Share Code">
-</div>
-<div class="fg">
-<label style="display:flex;align-items:flex-start;gap:9px;font-weight:400;color:#333">
-<input id="aadhaarConsent" type="checkbox" style="width:auto;margin-top:3px">
-<span>I consent to processing my UIDAI Offline XML for this identity verification. I understand that this is not a bank's KYC approval.</span>
-</label>
-</div>
-<button id="validateAadhaarBtn" class="green wide" type="button" onclick="validateOfflineAadhaar()">VALIDATE AADHAAR DOCUMENT</button>
-<div id="aadhaarStatus" class="verify-status" role="status" aria-live="polite"></div>
-</div>
-
-<br>
-
-<div id="phoneOtpStep" class="box hidden">
-<h2>Step 4 — Verify Mobile Number with OTP</h2>
-<p>This step becomes available only after the backend confirms the XML signature and the mobile-hash comparison.</p>
-<button class="orange wide" type="button" onclick="sendDemoOTP()">SEND SMS OTP</button>
-<div id="otpStatus" class="verify-status" role="status" aria-live="polite"></div>
-<div id="otpArea" class="hidden">
-<div class="fg">
-<label for="otp">6-digit SMS OTP</label>
-<input id="otp" class="otp-input" type="text" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••">
-</div>
-<button class="green wide" type="button" onclick="verifyDemoOTP()">VERIFY MOBILE OTP</button>
-</div>
-</div>
-
-<br>
-
 <div id="verifiedArea" class="box hidden">
-<div class="success"><strong>✅ Aadhaar Offline XML and mobile verification completed</strong><br><br>This status is shown only after the backend confirms the UIDAI document and mobile match, and Supabase confirms the SMS OTP.</div>
-<br>
-<button class="orange wide" type="button" onclick="continueToApplication()">CONTINUE TO OFFICIAL BANK APPLICATION</button>
-<br><br>
-<button class="primary wide" type="button" onclick="go('home')">← BACK TO HOME PAGE</button>
+  <div class="success"><b>Identity verification successful.</b><br><br>You may now continue to the selected bank's official application page.</div>
+  <button class="green wide" type="button" onclick="continueToApplication()">CONTINUE TO OFFICIAL BANK APPLICATION</button>
 </div>
-
-<br>
 <button class="primary wide" type="button" onclick="go('home')">← BACK TO HOME PAGE</button>
-<p class="small center">Never share your Aadhaar Share Code or OTP with anyone. Bank Bridge India does not replace the bank's own KYC process.</p>
+<p class="small center">Do not share your Aadhaar OTP with anyone. Bank Bridge India does not replace the bank's own KYC process.</p>
 </div>
 </section>
 
@@ -1497,7 +1468,6 @@ style="margin-top:70px;">
 <h1>
 Thank You!
 </h1>
-
 <h2>
 Thank You for Using Bank Bridge India
 </h2>
@@ -2998,7 +2968,6 @@ criteria:[
 "Identity and address verification may be required.",
 "Credit history may be considered."
 ],
-
 qualification:[
 "Eligible salaried or self-employed applicant.",
 "Stable and verifiable income.",
@@ -3419,7 +3388,12 @@ function getApplicationBank(){
   return lowest().bank;
 }
 
-function openOfficialLoanApplication(){
+function openOfficialLoanApplication(verifiedByTrustedFlow=false){
+  if(!aadhaarVerified || verifiedByTrustedFlow!==true){
+    openAadhaarVerification();
+    alert("Aadhaar and mobile verification are required before opening the bank application.");
+    return;
+  }
   const bank = getApplicationBank();
   if(!bank || !bank[0]){
     alert("Please select a bank before applying.");
@@ -4138,188 +4112,83 @@ go("result");
 
 
 /* =====================================================
-AADHAAR DEMO VERIFICATION
+AADHAAR / MOBILE VERIFICATION — FAIL CLOSED
 ===================================================== */
 
-let offlineAadhaarDocumentVerified=false;
+// This flag is never set by browser input. Only a future trusted provider
+// integration may record a successful result in the server-side verification table.
+let aadhaarVerified=false;
 
-async function openAadhaarVerification(){
-demoOtpSent=false;
-demoVerified=false;
-offlineAadhaarDocumentVerified=false;
-verifiedPhoneE164="";
-verifiedApplicantPhone="";
-document.getElementById("verifyMobile").value="";
-document.getElementById("otp").value="";
-document.getElementById("aadhaarXmlZip").value="";
-document.getElementById("aadhaarShareCode").value="";
-document.getElementById("aadhaarConsent").checked=false;
-document.getElementById("phoneOtpStep").classList.add("hidden");
-document.getElementById("otpArea").classList.add("hidden");
-document.getElementById("verifiedArea").classList.add("hidden");
-for(const id of ["aadhaarStatus","otpStatus"]){
- const el=document.getElementById(id);
- el.style.display="none";
- el.textContent="";
-}
-go("aadhaar");
+function showAadhaarStatus(message, success=false){
+  const status=document.getElementById("aadhaarStatus");
+  status.style.display="block";
+  status.className="verify-status "+(success?"verified":"failed");
+  status.textContent=message;
 }
 
-async function validateOfflineAadhaar(){
-const mobile=document.getElementById("verifyMobile").value.trim();
-const file=document.getElementById("aadhaarXmlZip").files[0];
-const shareCode=document.getElementById("aadhaarShareCode").value.trim();
-const consent=document.getElementById("aadhaarConsent").checked;
-const status=document.getElementById("aadhaarStatus");
-const button=document.getElementById("validateAadhaarBtn");
-offlineAadhaarDocumentVerified=false;
-if(!/^\\d{10}$/.test(mobile)){alert("Enter a valid 10-digit Indian mobile number.");return;}
-if(!file || !/\\.zip$/i.test(file.name)){alert("Upload the UIDAI Offline e-KYC ZIP file.");return;}
-if(file.size>5*1024*1024){alert("The ZIP file must be 5 MB or smaller.");return;}
-if(!shareCode){alert("Enter the XML Share Code.");return;}
-if(!consent){alert("Please provide consent before processing your Aadhaar XML.");return;}
-status.style.display="block";
-status.className="verify-status";
-status.textContent="Validating the UIDAI-signed document and registered-mobile hash securely...";
-button.disabled=true;
-try{
- const form=new FormData();
- form.append("file",file);
- form.append("shareCode",shareCode);
- form.append("mobile","+91"+mobile);
- form.append("consent","true");
- const {data,error}=await supabaseClient.functions.invoke("verify-aadhaar-offline",{body:form});
- if(error) throw error;
- if(!data || data.document_verified!==true || data.mobile_hash_match!==true){
-   throw new Error((data && data.message) || "The document or registered-mobile comparison could not be verified.");
- }
- offlineAadhaarDocumentVerified=true;
- status.className="verify-status verified";
- status.textContent="UIDAI Offline XML signature validated and mobile hash matched. Continue to SMS OTP verification.";
- document.getElementById("phoneOtpStep").classList.remove("hidden");
- verifiedPhoneE164="+91"+mobile;
-}catch(error){
- status.className="verify-status failed";
- status.textContent="Aadhaar verification could not be completed: "+(error.message||"The secure verification service is unavailable. Please try again later.");
- console.error("Offline Aadhaar verification failed:",error);
-}finally{
- button.disabled=false;
-}
+function openAadhaarVerification(){
+  aadhaarVerified=false;
+  document.getElementById("aadhaarNumberInput").value="";
+  document.getElementById("verifyMobile").value="";
+  document.getElementById("aadhaarConsent").checked=false;
+  document.getElementById("verifiedArea").classList.add("hidden");
+  const status=document.getElementById("aadhaarStatus");
+  status.style.display="none";
+  status.textContent="";
+  go("aadhaar");
 }
 
+async function requestAadhaarVerification(){
+  const aadhaar=document.getElementById("aadhaarNumberInput").value.trim();
+  const mobile=document.getElementById("verifyMobile").value.trim();
+  const consent=document.getElementById("aadhaarConsent").checked;
+  const button=document.getElementById("aadhaarVerifyButton");
+  aadhaarVerified=false;
 
-async function sendDemoOTP(){
-
-if(!offlineAadhaarDocumentVerified){
-  alert("Complete UIDAI Offline XML verification before requesting the mobile OTP.");
-  return;
-}
-
-const mobile=document.getElementById("verifyMobile").value.trim();
-const status=document.getElementById("otpStatus");
-
-if(!/^\d{10}$/.test(mobile)){
-  alert("Enter a valid 10-digit Indian mobile number.");
-  return;
-}
-
-const phone="+91"+mobile;
-status.style.display="block";
-status.className="verify-status";
-status.textContent="Sending SMS OTP...";
-
-try{
-  const {error}=await supabaseClient.auth.signInWithOtp({phone});
-  if(error) throw error;
-  demoOtpSent=true;
-  verifiedPhoneE164=phone;
-  status.className="verify-status verified";
-  status.textContent="SMS OTP requested. Check your phone and enter the OTP received.";
-  document.getElementById("otpArea").classList.remove("hidden");
-}catch(error){
-  demoOtpSent=false;
-  verifiedPhoneE164="";
-  document.getElementById("otpArea").classList.add("hidden");
-  status.className="verify-status failed";
-  const rawMessage=String(error?.message||"");
-  const providerCode=String(error?.code||"");
-  if(rawMessage.includes("572006") || rawMessage.toLowerCase().includes("invalid template name")){
-    status.textContent="Twilio trial template error (572006). Your Supabase Phone provider is likely using Programmable Messaging with a custom SMS template. In Supabase Dashboard → Authentication → Providers → Phone, change the provider to Twilio Verify, paste your Twilio Verify Service SID (starts with VA), save, and retry. Twilio Verify trial uses its default/predefined verification template; custom message templates are not available on trial accounts. Also verify your destination phone number in Twilio Console.";
-  }else if(rawMessage.toLowerCase().includes("verify isn't available for this trial account") || rawMessage.includes("575001")){
-    status.textContent="Twilio Verify is not enabled for this trial account/service. Open Twilio Console → Verify → Try it out, confirm your Verify Service is active, and check that your destination number is verified in the trial account.";
-  }else{
-    status.textContent="Could not send OTP"+(providerCode?" ("+providerCode+")":"")+": "+(rawMessage||"Check Supabase Phone Auth, the selected Twilio provider, Verify Service SID and trial recipient verification.");
+  if(!/^\\d{12}$/.test(aadhaar)){
+    alert("Enter a valid 12-digit Aadhaar number.");
+    return;
   }
-  console.error("Bank Bridge India OTP request failed:",error);
+  if(!/^\\d{10}$/.test(mobile)){
+    alert("Enter a valid 10-digit Indian mobile number.");
+    return;
+  }
+  if(!consent){
+    alert("Please provide consent before proceeding.");
+    return;
+  }
+
+  // Do not transmit Aadhaar or mobile details to an unconfigured placeholder.
+  // The existing Edge Function deliberately returns provider_onboarding_required.
+  button.disabled=true;
+  showAadhaarStatus("Checking whether the authorised UIDAI verification provider is configured...");
+  try{
+    const {data,error}=await supabaseClient.functions.invoke("aadhaar-auth",{
+      body:{action:"provider-status"}
+    });
+    if(error) throw error;
+    if(data?.enabled===true && data?.status==="verified"){
+      throw new Error("A provider readiness response is not proof of an individual Aadhaar authentication. A signed, user-specific provider result is required.");
+    }
+    showAadhaarStatus(data?.message || "Official Aadhaar verification is not enabled. An authorised UIDAI AUA/Sub-AUA provider must be onboarded before verification can proceed.");
+  }catch(error){
+    showAadhaarStatus("Verification is not available yet. This project does not have an authorised UIDAI authentication provider connected. No Aadhaar or mobile number was sent for verification, and the loan application remains locked.");
+    console.error("Aadhaar provider check:",error);
+  }finally{
+    button.disabled=false;
+    // Clear the sensitive number from the page after the provider check.
+    document.getElementById("aadhaarNumberInput").value="";
+  }
 }
-
-}
-
-
-async function verifyDemoOTP(){
-
-if(!demoOtpSent){
-  alert("Request an SMS OTP first.");
-  return;
-}
-
-const token=document.getElementById("otp").value.trim();
-if(!/^\d{6}$/.test(token)){
-  alert("Enter the 6-digit OTP received by SMS.");
-  return;
-}
-
-const status=document.getElementById("otpStatus");
-status.style.display="block";
-status.className="verify-status";
-status.textContent="Verifying OTP...";
-
-try{
-  const {data,error}=await supabaseClient.auth.verifyOtp({
-    phone:verifiedPhoneE164,
-    token,
-    type:"sms"
-  });
-  if(error) throw error;
-  if(!data.session || !data.user) throw new Error("Supabase did not return an authenticated session.");
-  demoVerified=true;
-  verifiedApplicantPhone=verifiedPhoneE164.slice(-10);
-  document.getElementById("mobile").value=verifiedApplicantPhone;
-  document.getElementById("otpArea").classList.add("hidden");
-  document.getElementById("verifiedArea").classList.remove("hidden");
-  document.getElementById("phoneOtpStep").classList.add("hidden");
-  status.className="verify-status verified";
-  status.textContent="Mobile number verified successfully with Supabase Auth.";
-}catch(error){
-  demoVerified=false;
-  status.className="verify-status failed";
-  status.textContent="OTP verification failed: "+(error.message||"Check the OTP and try again.");
-}
-
-}
-
 
 function continueToApplication(){
-  // Bank Bridge phone OTP is separate from the lender's own KYC.
-  openOfficialLoanApplication();
+  if(!aadhaarVerified){
+    alert("Complete successful Aadhaar and mobile verification through the authorised provider before applying.");
+    go("aadhaar");
+    return;
+  }
+  openOfficialLoanApplication(true);
 }
-
-// Aadhaar verification is fail-closed until an authorised provider is onboarded.
-let aadhaarVerified=false;
-async function requestAadhaarOTP(){
-  const status=document.getElementById("aadhaarStatus");
-  status.style.display="block";
-  status.className="verify-status failed";
-  status.textContent="Aadhaar OTP cannot be requested yet. Complete authorised UIDAI provider onboarding and configure its approved backend integration first. No Aadhaar data was transmitted.";
-}
-async function verifyAadhaarOTP(){
-  aadhaarVerified=false;
-  const status=document.getElementById("aadhaarStatus");
-  status.style.display="block";
-  status.className="verify-status failed";
-  status.textContent="Aadhaar verification is unavailable until the authorised UIDAI provider integration is configured. No OTP was verified.";
-}
-
 
 /* =====================================================
 APPLICATION
