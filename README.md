@@ -1,4 +1,6 @@
-𝑩𝑨𝑵𝑲 𝑩𝑹𝑰𝑫𝑮𝑬 𝑰𝑵𝑫𝑰𝑨 🇮🇳
+𝑩𝑨𝑵𝑲 𝑩𝑹𝑰𝑫𝑮𝑬 𝑰𝑵𝑫𝑰𝑨
+
+
 🌉 𝑪𝒐𝒏𝒏𝒆𝒄𝒕𝒊𝒏𝒈 𝑬𝒗𝒆𝒓𝒚 𝑩𝒂𝒏𝒌, 𝑬𝒎𝒑𝒐𝒘𝒆𝒓𝒊𝒏𝒈 𝑬𝒗𝒆𝒓𝒚 𝑰𝒏𝒅𝒊𝒂𝒏
 💙 One Platform. Multiple Banks. Smarter Financial Decisions.
 
