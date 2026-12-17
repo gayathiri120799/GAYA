@@ -7,10 +7,10 @@ This repository contains the website, Supabase schema migrations, and the loan-a
 | Area | In the repository | External step still required |
 |---|---|---|
 | Website | Existing Bank Bridge India interface and Supabase browser client | GitHub Pages must finish publishing the latest `main` commit |
-| Phone OTP | Supabase Auth `signInWithOtp` and `verifyOtp` flow | Configure an SMS provider in Supabase and test delivery |
+| Phone OTP | Frontend now calls Supabase Auth `signInWithOtp` and `verifyOtp` | Configure an SMS provider in Supabase and test delivery |
 | Phone audit | Migration `202612120003_phone_verification_audit.sql` logs successful Supabase phone confirmation | Apply the migrations in the target Supabase project |
 | Database | Bank Bridge schema and phone verification audit migrations | Run the migrations in Supabase SQL Editor |
-| Loan submission | `submit-loan-application` Edge Function validates signed-in user, verified phone, applicant inputs and consent | Deploy the function and configure Supabase |
+| Loan enquiry | Frontend form submits through `submit-loan-application`; function validates signed-in user, verified phone, age declaration and consent | Deploy the function and configure Supabase |
 | Bank KYC | Apply Loan opens the selected bank's official application website | The applicant completes KYC and submits the actual loan application directly with that bank |
 
 ## 1. Configure phone OTP
@@ -23,6 +23,8 @@ This repository contains the website, Supabase schema migrations, and the loan-a
 Do not paste an SMS provider secret or Supabase service-role key into this repository or browser code.
 
 ## 2. Apply database migrations
+
+Run every not-yet-applied migration in timestamp order, including `202612170001_mobile_auth_only.sql`. This migration restricts verification status to mobile authentication only.
 
 Run the remaining SQL migrations in numerical order from the `supabase/migrations` folder in the target Supabase project. Do not run removed or retired migration files from older project versions.
 
@@ -42,13 +44,14 @@ The function uses Supabase-provided environment values. Do not place the service
 
 When the applicant selects Apply for Loan, the site opens the selected bank's official loan application website. The applicant completes all KYC, identity checks, document uploads and final application submission on that bank's website. The bank controls its own eligibility, KYC and approval process.
 
-The site's phone OTP confirms access to the applicant's mobile account; it is not bank KYC and is not represented as identity verification.
+The site's phone OTP confirms access to the applicant's mobile account only; it is not identity verification or bank KYC. Applicants confirm they are 18+ without submitting a date of birth.
 
 ## 5. Acceptance tests
 
 - [ ] GitHub Pages shows the latest `main` version.
 - [ ] Supabase phone OTP sends and verifies successfully.
-- [ ] Loan submission rejects unauthenticated users.
+- [ ] Loan enquiry rejects unauthenticated users.
+- [ ] Applicant can request and verify an SMS OTP, then save an enquiry with age confirmation and consent.
 - [ ] Loan submission validates the signed-in phone, applicant details, age and consent.
 - [ ] Apply Loan opens the selected bank's official application page.
 - [ ] The applicant completes KYC and submits the actual application directly on the bank's website.
