@@ -41,7 +41,6 @@ Deno.serve(async (req) => {
   const amount = Number(input.loan_amount);
   const tenure = Number(input.tenure_months);
   const consent = input.consent_given === true;
-  const date_of_birth = input.date_of_birth ? String(input.date_of_birth) : null;
   const selected_bank_name = input.selected_bank_name ? String(input.selected_bank_name).slice(0, 160) : null;
   const loan_type = input.loan_type ? String(input.loan_type).slice(0, 60) : null;
   const applicant_state = input.state ? String(input.state).slice(0, 100) : null;
@@ -53,13 +52,7 @@ Deno.serve(async (req) => {
   if (!/^\d{10}$/.test(mobile)) return reply({ error: "Enter a valid 10-digit Indian mobile number" }, 400);
   const authenticatedMobile = String(user.phone ?? "").replace(/\D/g, "").slice(-10);
   if (!authenticatedMobile || authenticatedMobile !== mobile) return reply({ error: "Application mobile number must match the verified Supabase phone number" }, 403);
-  if (!date_of_birth || !/^\d{4}-\d{2}-\d{2}$/.test(date_of_birth)) return reply({ error: "A valid date of birth is required" }, 400);
-  const birth = new Date(`${date_of_birth}T00:00:00Z`);
-  if (Number.isNaN(birth.getTime()) || birth.toISOString().slice(0,10) !== date_of_birth) return reply({ error: "Invalid date of birth" }, 400);
-  const now = new Date();
-  let age = now.getUTCFullYear() - birth.getUTCFullYear();
-  if (now.getUTCMonth() < birth.getUTCMonth() || (now.getUTCMonth() === birth.getUTCMonth() && now.getUTCDate() < birth.getUTCDate())) age--;
-  if (age < 18) return reply({ error: "Applicants must be at least 18 years old" }, 403);
+  if (input.applicant_is_18_or_older !== true) return reply({ error: "Applicants must confirm they are at least 18 years old" }, 403);
   if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000) return reply({ error: "Invalid loan amount" }, 400);
   if (!Number.isInteger(tenure) || tenure < 1 || tenure > 600) return reply({ error: "Invalid tenure in months" }, 400);
   if (!consent) return reply({ error: "Applicant consent is required" }, 400);
@@ -91,14 +84,13 @@ Deno.serve(async (req) => {
     applicant_name,
     mobile,
     email,
-    date_of_birth,
     occupation: input.occupation ? String(input.occupation).slice(0, 80) : null,
     loan_amount: amount,
     tenure_months: tenure,
     loan_purpose: input.loan_purpose ? String(input.loan_purpose).slice(0, 500) : null,
     address: input.address ? String(input.address).slice(0, 1000) : null,
     consent_given: true,
-    verification_status: "verified_by_partner",
+    verification_status: "mobile_verified",
     status: "submitted",
   };
 
