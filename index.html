@@ -4605,5 +4605,148 @@ maximumFractionDigits:0
 
 </script>
 
+
+<style>
+#bbi-auth-gate{position:fixed;inset:0;z-index:100000;background:radial-gradient(circle at 15% 10%,#e6efff,transparent 38%),linear-gradient(135deg,#f7faff,#edf3fb);display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto}
+#bbi-auth-gate[hidden],#bbi-admin-panel[hidden]{display:none!important}
+.bbi-auth-card{width:min(100%,480px);background:#fff;border:1px solid #e2eaf5;border-radius:24px;padding:clamp(24px,5vw,42px);box-shadow:0 24px 80px #102d581f}
+.bbi-auth-mark{width:62px;height:62px;border-radius:19px;background:linear-gradient(135deg,#12366f,#2863a9);color:#fff;display:grid;place-items:center;font-size:29px;margin-bottom:20px}
+.bbi-auth-card h1{font-size:clamp(25px,5vw,34px);margin:0 0 8px;color:#12366f}
+.bbi-auth-muted{color:#65748b;line-height:1.55;margin:0 0 24px}
+.bbi-auth-field{margin:15px 0}
+.bbi-auth-field label{display:block;margin-bottom:7px;font-size:13px;font-weight:700;color:#29466f}
+.bbi-auth-field input{width:100%;padding:14px;border:1px solid #d8e1ed;border-radius:11px;font:inherit}
+.bbi-auth-primary{width:100%;background:linear-gradient(135deg,#12366f,#20549a);color:#fff;padding:15px;border:0;border-radius:11px;font-weight:800;cursor:pointer;margin-top:8px}
+.bbi-auth-primary:disabled{opacity:.55;cursor:wait}
+#bbi-auth-message{display:none;margin-top:15px;padding:12px;border-radius:10px;font-size:13px;line-height:1.5}
+#bbi-auth-message.error{display:block;background:#fff0f0;color:#a32323}
+#bbi-auth-message.ok{display:block;background:#eaf8ef;color:#126b30}
+#bbi-auth-otp-area{display:none}
+#bbi-auth-otp-area.visible{display:block}
+#bbi-admin-panel{position:fixed;inset:0;z-index:99999;background:#f3f7fc;overflow:auto;padding:24px}
+.bbi-admin-shell{max-width:1100px;margin:30px auto;background:#fff;border:1px solid #e1e8f1;border-radius:20px;padding:24px;box-shadow:0 15px 50px #102d5815}
+.bbi-admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bbi-admin-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
+.bbi-admin-table th,.bbi-admin-table td{padding:12px;border-bottom:1px solid #e8edf4;text-align:left;white-space:nowrap}
+.bbi-admin-table th{background:#12366f;color:#fff}
+#bbi-user-toolbar{position:fixed;right:16px;top:14px;z-index:9000;display:flex;gap:8px;align-items:center}
+#bbi-user-toolbar[hidden]{display:none}
+#bbi-user-toolbar button{border:0;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px #12366f20}
+#bbi-admin-open{background:#ff7900;color:white}
+#bbi-logout{background:#12366f;color:white}
+@media(max-width:600px){#bbi-user-toolbar{top:8px;right:8px}#bbi-user-toolbar button{padding:8px 10px;font-size:11px}#bbi-admin-panel{padding:10px}.bbi-admin-shell{padding:15px;margin:12px auto}.bbi-admin-table{font-size:12px}}
+</style>
+<section id="bbi-auth-gate" aria-label="Bank Bridge India secure login">
+ <div class="bbi-auth-card">
+  <div class="bbi-auth-mark">🏦</div>
+  <div style="font-size:12px;font-weight:800;letter-spacing:.13em;color:#ff7900;text-transform:uppercase;margin-bottom:9px">BANK BRIDGE INDIA</div>
+  <h1>Welcome to secure banking access</h1>
+  <p class="bbi-auth-muted">Verify your mobile number with a one-time password to continue to the website.</p>
+  <div id="bbi-auth-details">
+   <div class="bbi-auth-field"><label for="bbi-username">Your name / username</label><input id="bbi-username" autocomplete="name" maxlength="60" placeholder="Enter your name"></div>
+   <div class="bbi-auth-field"><label for="bbi-email">Email address</label><input id="bbi-email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com"></div>
+   <div class="bbi-auth-field"><label for="bbi-phone">Mobile number (with country code)</label><input id="bbi-phone" type="tel" autocomplete="tel" placeholder="+91 9876543210"></div>
+   <button class="bbi-auth-primary" id="bbi-send-otp" type="button">Send OTP to my phone</button>
+  </div>
+  <div id="bbi-auth-otp-area">
+   <div class="bbi-auth-field"><label for="bbi-otp">6-digit SMS verification code</label><input id="bbi-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP"></div>
+   <button class="bbi-auth-primary" id="bbi-verify-otp" type="button">Verify OTP &amp; enter website</button>
+   <button type="button" id="bbi-change-number" style="width:100%;margin-top:10px;background:#eef3fa;color:#12366f;padding:12px;border:0;border-radius:10px;font-weight:700">Change details / mobile number</button>
+  </div>
+  <div id="bbi-auth-message" role="status" aria-live="polite"></div>
+  <p style="font-size:11px;color:#8290a4;line-height:1.5;margin:20px 0 0">Your mobile number is used for sign-in verification. Never share your OTP with anyone. Bank KYC is completed separately with the selected bank.</p>
+ </div>
+</section>
+<div id="bbi-user-toolbar" hidden>
+ <button id="bbi-admin-open" type="button" hidden>OWNER DASHBOARD</button>
+ <button id="bbi-logout" type="button">LOG OUT</button>
+</div>
+<section id="bbi-admin-panel" hidden aria-label="Website owner dashboard">
+ <div class="bbi-admin-shell">
+  <div class="bbi-admin-top">
+   <div><div style="color:#ff7900;font-size:12px;font-weight:800;letter-spacing:.1em">BANK BRIDGE INDIA</div><h1 style="margin:5px 0;color:#12366f">Owner dashboard</h1><p style="color:#65748b;margin:0">Registered website accounts · private to the authorised owner</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bbi-export-users" class="green" type="button">Export Excel</button><button id="bbi-admin-close" class="primary" type="button">Back to website</button></div>
+  </div>
+  <div id="bbi-admin-status" style="margin-top:18px;color:#52627a">Loading registered users…</div>
+  <div style="overflow:auto"><table class="bbi-admin-table"><thead><tr><th>Username</th><th>Email</th><th>Mobile</th><th>Registered</th></tr></thead><tbody id="bbi-admin-users"></tbody></table></div>
+  <p style="font-size:12px;color:#7a8798;margin-top:18px">Keep exported files private. Downloaded records contain personal information.</p>
+ </div>
+</section>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import * as XLSX from "https://esm.sh/xlsx@0.18.5";
+const BBI_SUPABASE_URL="https://xfhkgedunupxzhatjxcq.supabase.co";
+const BBI_SUPABASE_KEY="sb_publishable_PCrWq4CUXPdX2-RnOzNVFw_F4OJ5CbX";
+const bbiSupabase=createClient(BBI_SUPABASE_URL,BBI_SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let bbiVerifiedProfile=null,bbiAdminRows=[];
+function bbiMessage(message,kind="error"){const el=$("bbi-auth-message");el.textContent=message;el.className=kind;}
+function bbiNormalisePhone(value){return String(value||"").replace(/[\s()-]/g,"");}
+function bbiShowSite(profile){bbiVerifiedProfile=profile;$("bbi-auth-gate").hidden=true;$("bbi-user-toolbar").hidden=false;document.body.style.overflow="";bbiCheckAdmin();}
+function bbiShowLogin(){$("bbi-auth-gate").hidden=false;$("bbi-user-toolbar").hidden=true;$("bbi-admin-panel").hidden=true;document.body.style.overflow="hidden";}
+async function bbiLoadProfile(user){const {data,error}=await bbiSupabase.from("profiles").select("id,username,email,phone,created_at").eq("id",user.id).maybeSingle();if(error)throw error;return data;}
+async function bbiCheckAdmin(){$("bbi-admin-open").hidden=true;if(!bbiVerifiedProfile)return;const {data,error}=await bbiSupabase.from("user_roles").select("role").eq("user_id",bbiVerifiedProfile.id).eq("role","admin").maybeSingle();if(!error&&data)$("bbi-admin-open").hidden=false;}
+$("bbi-send-otp").addEventListener("click",async()=>{
+ const username=$("bbi-username").value.trim(),email=$("bbi-email").value.trim().toLowerCase(),phone=bbiNormalisePhone($("bbi-phone").value);
+ if(username.length<2){bbiMessage("Enter a username with at least 2 characters.");return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){bbiMessage("Enter a valid email address.");return;}
+ if(!/^\+[1-9]\d{7,14}$/.test(phone)){bbiMessage("Enter your mobile number with country code, for example +91XXXXXXXXXX.");return;}
+ const button=$("bbi-send-otp");button.disabled=true;button.textContent="Sending OTP…";
+ try{
+  sessionStorage.setItem("bbi_pending_profile",JSON.stringify({username,email,phone}));
+  const {error}=await bbiSupabase.auth.signInWithOtp({phone,options:{shouldCreateUser:true,data:{username,email}}});
+  if(error)throw error;
+  $("bbi-auth-otp-area").classList.add("visible");$("bbi-auth-details").style.display="none";
+  bbiMessage("OTP request accepted. Check your phone for the SMS code. Delivery depends on your configured Supabase SMS provider.","ok");
+ }catch(error){bbiMessage(error.message||"Unable to send OTP. Check phone authentication and SMS provider settings.");}
+ finally{button.disabled=false;button.textContent="Send OTP to my phone";}
+});
+$("bbi-verify-otp").addEventListener("click",async()=>{
+ const pending=JSON.parse(sessionStorage.getItem("bbi_pending_profile")||"null"),token=$("bbi-otp").value.trim();
+ if(!pending){bbiMessage("Please request a new OTP first.");return;}
+ if(!/^\d{6}$/.test(token)){bbiMessage("Enter the 6-digit OTP received by SMS.");return;}
+ const button=$("bbi-verify-otp");button.disabled=true;button.textContent="Verifying…";
+ try{
+  const {data,error}=await bbiSupabase.auth.verifyOtp({phone:pending.phone,token,type:"sms"});if(error)throw error;
+  const user=data.user;if(!user)throw new Error("OTP verified, but the authenticated user session was not returned.");
+  const {error:saveError}=await bbiSupabase.from("profiles").upsert({id:user.id,username:pending.username,email:pending.email,phone:pending.phone},{onConflict:"id"});
+  if(saveError)throw saveError;
+  sessionStorage.removeItem("bbi_pending_profile");const profile=await bbiLoadProfile(user);
+  bbiShowSite(profile||{id:user.id,username:pending.username,email:pending.email,phone:pending.phone});
+ }catch(error){bbiMessage(error.message||"OTP verification failed. Please try again.");}
+ finally{button.disabled=false;button.textContent="Verify OTP & enter website";}
+});
+$("bbi-change-number").addEventListener("click",()=>{$("bbi-auth-otp-area").classList.remove("visible");$("bbi-auth-details").style.display="block";$("bbi-otp").value="";bbiMessage("Update your details and request a fresh OTP.","ok");});
+$("bbi-logout").addEventListener("click",async()=>{await bbiSupabase.auth.signOut();bbiVerifiedProfile=null;bbiShowLogin();});
+$("bbi-admin-open").addEventListener("click",async()=>{
+ $("bbi-admin-panel").hidden=false;$("bbi-admin-status").textContent="Loading registered users…";
+ const {data:role,error:roleError}=await bbiSupabase.from("user_roles").select("role").eq("user_id",bbiVerifiedProfile.id).eq("role","admin").maybeSingle();
+ if(roleError||!role){$("bbi-admin-status").textContent="Access denied. This account is not authorised as the website owner.";return;}
+ const {data,error}=await bbiSupabase.from("profiles").select("username,email,phone,created_at").order("created_at",{ascending:false});
+ if(error){$("bbi-admin-status").textContent="Could not load users: "+error.message;return;}
+ bbiAdminRows=data||[];$("bbi-admin-status").textContent=bbiAdminRows.length+" registered account(s)";
+ $("bbi-admin-users").innerHTML=bbiAdminRows.map(row=>"<tr><td>"+bbiEscape(row.username)+"</td><td>"+bbiEscape(row.email)+"</td><td>"+bbiEscape(row.phone)+"</td><td>"+(row.created_at?new Date(row.created_at).toLocaleString("en-IN"):"—")+"</td></tr>").join("");
+});
+function bbiEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+$("bbi-export-users").addEventListener("click",()=>{
+ if(!bbiAdminRows.length){$("bbi-admin-status").textContent="No user records are available to export.";return;}
+ const rows=bbiAdminRows.map(row=>({"Username":row.username||"","Email":row.email||"","Mobile":row.phone||"","Registered At":row.created_at||""}));
+ const sheet=XLSX.utils.json_to_sheet(rows),book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,"Registered Users");XLSX.writeFile(book,"Bank_Bridge_India_Registered_Users.xlsx");
+});
+$("bbi-admin-close").addEventListener("click",()=>{$("bbi-admin-panel").hidden=true;});
+(async()=>{
+ document.body.style.overflow="hidden";
+ const {data:{session}}=await bbiSupabase.auth.getSession();
+ if(session?.user){
+  try{const profile=await bbiLoadProfile(session.user);if(profile?.username&&profile?.email&&profile?.phone){bbiShowSite(profile);return;}
+   if(session.user.phone)$("bbi-phone").value=session.user.phone;
+   $("bbi-auth-otp-area").classList.remove("visible");$("bbi-auth-details").style.display="block";
+   bbiMessage("Complete your username and email details, then verify your mobile number.","ok");
+  }catch(error){bbiMessage("Please sign in again: "+error.message);}
+ }
+ bbiShowLogin();
+})();
+</script>
+
 </body>
 </html>
