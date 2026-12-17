@@ -1117,7 +1117,7 @@ Maximum Amount
 
 <div class="box otp-panel" id="applicationPanel">
   <h2>🔐 Save Your Loan Enquiry Securely</h2>
-  <p class="small">Verify your mobile number with Supabase OTP to save an enquiry. Your bank performs its own KYC and final loan application. Never enter Aadhaar details, bank passwords, card PINs or bank OTPs here.</p>
+  <p class="small">Verify your mobile number with Supabase OTP to save an enquiry. Your bank performs its own KYC and final loan application. Never enter bank passwords, card PINs or bank OTPs here.</p>
   <div class="two">
     <div class="fg"><label for="applicantName">Applicant name</label><input id="applicantName" type="text" maxlength="120" autocomplete="name" placeholder="Enter your full name"></div>
     <div class="fg"><label for="applicationMobile">Mobile number</label><input id="applicationMobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" placeholder="10-digit mobile number"></div>
@@ -3187,9 +3187,6 @@ let selectedLoan="";
 
 let eligibilityScore=0;
 
-let demoOtpSent=false;
-let demoVerified=false;
-let verifiedApplicantPhone="";
 
 
 /* =====================================================
