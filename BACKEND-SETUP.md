@@ -27,8 +27,9 @@ A GitHub commit does not run SQL in your Supabase database or deploy an Edge Fun
 2. Enable phone sign-in.
 3. Configure a supported SMS provider and its credentials. Without this, the website cannot send real OTPs.
 4. Add the site URL to Authentication URL Configuration / allowed redirect URLs:
-   `https://gayathiri120799.github.io`
-5. Test with an approved test number first. SMS delivery may incur provider charges.
+   `https://gayathiri120799.github.io/GAYA/`
+5. Add `https://gayathiri120799.github.io/GAYA/**` to the allowed redirect URLs.
+6. Test with an approved test number first. SMS delivery may incur provider charges.
 
 ## 3. Deploy the Edge Function
 Install the Supabase CLI, then run from the repository root:
