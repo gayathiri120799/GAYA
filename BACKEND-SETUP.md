@@ -1,11 +1,12 @@
 # Bank Bridge India — Supabase prototype connection
 
-The frontend in `index.html` is now wired to the Supabase project using the publishable key only.
+The frontend in `index.html` connects to Supabase using the publishable key only. It now includes mobile OTP sign-in and a secure loan-enquiry submission form.
 
 ## What is connected in code
 - Supabase JS v2 browser client.
 - Real phone SMS OTP sign-in and verification through Supabase Auth.
-- Authenticated loan application submission through the `submit-loan-application` Edge Function.
+- Mobile OTP sign-in and authenticated loan-enquiry submission through the `submit-loan-application` Edge Function.
+- Applicant age is confirmed with an 18+ declaration; date of birth and identity documents are not collected by Bank Bridge India.
 - The selected bank name, loan type, state and district are saved with the application.
 - If the selected bank exists in the Supabase `banks` catalogue, the frontend sends its database ID and the Edge Function returns only the HTTPS loan URL stored in that trusted catalogue.
 - The frontend blocks applicants under 18; the Edge Function checks age and verifies that the submitted mobile number matches the authenticated Supabase phone.
@@ -53,6 +54,7 @@ Until the matching bank row and official loan URL exist, an application can be s
 - Aadhaar / UIDAI verification is not enabled. Do not ask users to enter Aadhaar numbers or OTPs. Live Aadhaar authentication requires an authorized UIDAI ecosystem provider and the required approvals.
 - Direct bank API / loan origination integration is not enabled. The prototype can redirect to verified official bank URLs only.
 - The frontend's existing bank/rate comparison content is demonstration data; it is not live bank pricing.
+- The enquiry form requires Supabase Phone Auth, a working SMS provider, the SQL migrations and the deployed Edge Function.
 - The prototype stores personal application information. Before real public use, complete a privacy notice, consent, data retention policy, security review and legal/compliance review.
 - Applicants must be at least 18. This is not a credit decision or loan approval.
 
