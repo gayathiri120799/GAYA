@@ -62,6 +62,39 @@ def list_banks(
     return {"items": items, "total": total, "page": page, "page_size": page_size}
 
 
+@app.get("/api/v1/bank-integrations", response_model=list[schemas.BankIntegrationOut], tags=["Bank Integrations"])
+def bank_integrations(db: Session = Depends(get_db)):
+    """Return every bank in the directory and its current integration readiness."""
+    rows = db.execute(
+        select(models.Bank, models.BankIntegration)
+        .outerjoin(models.BankIntegration, models.BankIntegration.bank_id == models.Bank.id)
+        .where(models.Bank.is_active.is_(True))
+        .order_by(models.Bank.name)
+    ).all()
+    return [
+        {
+            "bank_id": bank.id,
+            "bank_name": bank.name,
+            "category": bank.category,
+            "integration_status": integration.integration_status if integration else "not_connected",
+            "integration_type": integration.integration_type if integration else "bank_direct_api",
+            "partner_portal_url": integration.partner_portal_url if integration else None,
+            "api_documentation_url": integration.api_documentation_url if integration else None,
+            "last_verified_at": integration.last_verified_at if integration else None,
+            "public_status_note": integration.public_status_note if integration else "Bank partnership/API access has not been activated.",
+        }
+        for bank, integration in rows
+    ]
+
+
+@app.get("/api/v1/identity/providers", response_model=list[schemas.IdentityProviderOut], tags=["Identity"])
+def identity_providers(db: Session = Depends(get_db)):
+    """Show the configured identity pathways and their real authorisation state."""
+    return db.scalars(
+        select(models.IdentityProvider).order_by(models.IdentityProvider.provider_type, models.IdentityProvider.provider_name)
+    ).all()
+
+
 @app.get("/api/v1/loan-products", response_model=list[schemas.LoanProductOut], tags=["Loans"])
 def list_loan_products(db: Session = Depends(get_db)):
     query = select(models.LoanProduct).where(models.LoanProduct.is_active.is_(True)).order_by(models.LoanProduct.name)
@@ -119,22 +152,95 @@ def create_application(payload: schemas.ApplicationCreate, db: Session = Depends
     product = db.get(models.LoanProduct, payload.loan_product_id)
     if product is None or not product.is_active:
         raise HTTPException(status_code=404, detail="Loan product not found.")
+    selected_ids = sorted(set(payload.target_bank_ids))
+    if selected_ids and not payload.share_with_selected_banks_consent:
+        raise HTTPException(status_code=400, detail="Separate consent to share this enquiry with the selected bank(s) is required.")
+    if selected_ids:
+        active_banks = db.scalars(
+            select(models.Bank).where(
+                models.Bank.id.in_(selected_ids),
+                models.Bank.is_active.is_(True),
+            )
+        ).all()
+        if len(active_banks) != len(selected_ids):
+            raise HTTPException(status_code=400, detail="One or more selected banks are invalid or inactive.")
     reference = "BBI-" + secrets.token_hex(5).upper()
-    application = models.LoanApplication(
-        reference_code=reference,
-        **payload.model_dump(),
-    )
+    application_data = payload.model_dump(exclude={"target_bank_ids", "share_with_selected_banks_consent"})
+    application = models.LoanApplication(reference_code=reference, **application_data)
     db.add(application)
     db.flush()
     db.add(models.ApplicationStatusHistory(
         application_id=application.id,
         old_status=None,
         new_status="received",
-        note="Application enquiry received.",
+        note="Enquiry received by Bank Bridge India; this is not a bank submission.",
     ))
+    db.add(models.ApplicantConsent(
+        application_id=application.id,
+        purpose="application_processing",
+        consent_text_version="bbi-application-v1",
+        granted=True,
+        captured_via="api",
+    ))
+    if selected_ids:
+        for bank_id in selected_ids:
+            db.add(models.ApplicantConsent(
+                application_id=application.id,
+                bank_id=bank_id,
+                purpose="share_with_bank",
+                consent_text_version="bbi-bank-sharing-v1",
+                granted=True,
+                captured_via="api",
+            ))
+    for bank_id in selected_ids:
+        db.add(models.ApplicationBankRoute(
+            application_id=application.id,
+            bank_id=bank_id,
+            route_status="not_connected",
+            status_note="Not submitted: direct bank partnership/API integration is not active.",
+        ))
     db.commit()
     db.refresh(application)
     return application
+
+
+@app.get("/api/v1/applications/{reference_code}", response_model=schemas.ApplicationTrackingOut, tags=["Applications"])
+def track_application(
+    reference_code: str,
+    email: str = Query(min_length=5, max_length=254),
+    db: Session = Depends(get_db),
+):
+    """Track an enquiry using its reference and the applicant email address."""
+    application = db.scalar(
+        select(models.LoanApplication).where(
+            models.LoanApplication.reference_code == reference_code,
+            func.lower(models.LoanApplication.email) == email.strip().lower(),
+        )
+    )
+    if application is None:
+        raise HTTPException(status_code=404, detail="Application not found.")
+    routes = db.execute(
+        select(models.ApplicationBankRoute, models.Bank)
+        .join(models.Bank, models.Bank.id == models.ApplicationBankRoute.bank_id)
+        .where(models.ApplicationBankRoute.application_id == application.id)
+        .order_by(models.Bank.name)
+    ).all()
+    return {
+        "reference_code": application.reference_code,
+        "status": application.status,
+        "created_at": application.created_at,
+        "bank_routes": [
+            {
+                "bank_id": route.bank_id,
+                "bank_name": bank.name,
+                "route_status": route.route_status,
+                "bank_reference": route.bank_reference,
+                "submitted_at": route.submitted_at,
+                "status_note": route.status_note,
+            }
+            for route, bank in routes
+        ],
+    }
 
 
 @app.get("/api/v1/meta", tags=["System"])

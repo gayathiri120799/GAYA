@@ -21,6 +21,37 @@ def seed():
             existing = db.scalar(select(models.LoanProduct).where(models.LoanProduct.slug == slug))
             if existing is None:
                 db.add(models.LoanProduct(name=name, slug=slug, description=description, is_active=True))
+        db.flush()
+        # Every verified bank in the directory gets an explicit integration state.
+        for bank in db.scalars(select(models.Bank)).all():
+            integration = db.scalar(
+                select(models.BankIntegration).where(models.BankIntegration.bank_id == bank.id)
+            )
+            if integration is None:
+                db.add(models.BankIntegration(
+                    bank_id=bank.id,
+                    integration_status="not_connected",
+                    public_status_note="Partnership/API access has not been activated.",
+                ))
+        identity_options = [
+            ("Bank-managed Aadhaar e-KYC", "bank_managed_ekyc"),
+            ("UIDAI-authorised AUA/KUA partner", "uidai_authorised_partner"),
+            ("Aadhaar offline verification", "offline_aadhaar"),
+        ]
+        for provider_name, provider_type in identity_options:
+            provider = db.scalar(
+                select(models.IdentityProvider).where(
+                    models.IdentityProvider.provider_type == provider_type,
+                    models.IdentityProvider.provider_name == provider_name,
+                )
+            )
+            if provider is None:
+                db.add(models.IdentityProvider(
+                    provider_name=provider_name,
+                    provider_type=provider_type,
+                    authorization_status="not_configured",
+                    public_status_note="Not activated. Requires a valid authorised provider/contract and technical onboarding.",
+                ))
         db.commit()
 
 
