@@ -1,0 +1,4 @@
+# Shorebird OTA Configuration for Bank Bridge India
+# Replace app_id after running `shorebird init` inside mobile_app/
+app_id: bank-bridge-india-placeholder
+auto_update: true
